@@ -43,3 +43,5 @@ next-env.d.ts
 
 .cursor
 GTT_Landing_Page_Plan.md
+# raw generated assets (optimised copies live in public/)
+/assets-raw/

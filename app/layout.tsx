@@ -6,8 +6,10 @@ import {
   Lato,
 } from "next/font/google";
 import "./globals.css";
+import { SITE } from "@/lib/site";
+import ContactTracker from "@/components/ContactTracker";
+import WhatsAppFloat from "@/components/WhatsAppFloat";
 
-const BASE_URL = "https://www.goldviztravels.com";
 
 const cormorantDisplay = Cormorant_Garamond({
   subsets: ["latin"],
@@ -31,37 +33,38 @@ const latoBody = Lato({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(BASE_URL),
+  metadataBase: new URL(SITE.url),
 
   title: {
     default:
-      "GoldViz Travels & Tours | Umrah Packages & Travel Services Pakistan",
-    template: "%s | GoldViz Travels & Tours",
+      "Goldviz Travels & Tours | Umrah, Honeymoon & Holiday Packages from Pakistan",
+    template: "%s | Goldviz Travels & Tours",
   },
   description:
-    "GoldViz Travels & Tours — TAAP registered and LCCI affiliated travel agency offering trusted Umrah packages, international ticketing, visa processing, hotel bookings and transport services across Pakistan. Official FlyJinnah partner. Where Comfort Meets True Care.",
+    "TAAP registered, LCCI affiliated travel agency in Pakistan. Umrah packages, tailor-made honeymoons and holidays to Thailand, Turkey, the Maldives, Indonesia, Malaysia, Azerbaijan, Sri Lanka, Uzbekistan and China, plus visa consultancy, air tickets, hotel bookings and travel insurance. Authorized agent for FlyJinnah.",
   keywords: [
     "Umrah packages Pakistan",
-    "Umrah 2026",
+    "honeymoon packages from Pakistan",
+    "Maldives honeymoon package from Pakistan",
+    "Bali honeymoon package",
+    "Thailand tour package from Pakistan",
+    "Turkey tour package from Pakistan",
+    "Baku tour package",
+    "Malaysia tour package",
+    "Sri Lanka tour package",
+    "Uzbekistan tour package",
+    "China tour package from Pakistan",
+    "holiday packages Pakistan",
+    "visa consultant Pakistan",
+    "Schengen visa consultant Pakistan",
+    "travel agency Lahore",
     "travel agency Pakistan",
-    "Hajj packages",
-    "flight ticketing Pakistan",
-    "visa services Pakistan",
-    "hotel booking Pakistan",
-    "GoldViz Travels",
-    "GTT travel",
-    "Umrah group packages",
-    "Umrah family packages",
-    "Karachi travel agency",
-    "Lahore travel agency",
-    "TAAP registered travel agent Pakistan",
-    "LCCI member travel agency",
-    "FlyJinnah partner travel agency",
-    "FlyJinnah authorised agent Pakistan",
+    "TAAP registered travel agent",
+    "FlyJinnah authorized agent",
   ],
-  authors: [{ name: "GoldViz Travels & Tours", url: BASE_URL }],
-  creator: "GoldViz Travels & Tours",
-  publisher: "GoldViz Travels & Tours",
+  authors: [{ name: SITE.name, url: SITE.url }],
+  creator: SITE.name,
+  publisher: SITE.name,
 
   robots: {
     index: true,
@@ -73,10 +76,6 @@ export const metadata: Metadata = {
       "max-image-preview": "large",
       "max-video-preview": -1,
     },
-  },
-
-  alternates: {
-    canonical: BASE_URL,
   },
 
   verification: {
@@ -94,27 +93,18 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_PK",
-    url: BASE_URL,
-    siteName: "GoldViz Travels & Tours",
-    title: "GoldViz Travels & Tours | Umrah Packages & Travel Services",
+    url: SITE.url,
+    siteName: SITE.name,
+    title: "Goldviz Travels & Tours | Umrah, Honeymoon & Holidays",
     description:
-      "TAAP registered & LCCI affiliated travel agency. Trusted Umrah packages, ticketing, visa processing, hotels and transport — official FlyJinnah partner serving families across Pakistan.",
-    images: [
-      {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "GoldViz Travels & Tours — Where Comfort Meets True Care",
-      },
-    ],
+      "Umrah packages, honeymoon escapes, holiday tours and visa consultancy — planned end to end by a TAAP registered agency. Where Comfort Meets True Care.",
   },
 
   twitter: {
     card: "summary_large_image",
-    title: "GoldViz Travels & Tours | Umrah Packages & Travel Services",
+    title: "Goldviz Travels & Tours | Umrah, Honeymoon & Holidays",
     description:
-      "TAAP registered & LCCI affiliated. Trusted Umrah packages, ticketing, visas, hotels and transport across Pakistan. Official FlyJinnah partner.",
-    images: ["/og-image.jpg"],
+      "Umrah, honeymoon and holiday packages, visa consultancy and tickets — TAAP registered, authorized FlyJinnah agent.",
   },
 };
 
@@ -130,8 +120,10 @@ export default function RootLayout({
     >
       <body className="antialiased">
         {children}
+        <WhatsAppFloat />
+        <ContactTracker />
         <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-GX3LLBJP46"
+          src={`https://www.googletagmanager.com/gtag/js?id=${SITE.gaId}`}
           strategy="afterInteractive"
         />
         <Script id="google-analytics" strategy="afterInteractive">
@@ -139,7 +131,7 @@ export default function RootLayout({
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
-            gtag('config', 'G-GX3LLBJP46');
+            gtag('config', '${SITE.gaId}');
           `}
         </Script>
       </body>

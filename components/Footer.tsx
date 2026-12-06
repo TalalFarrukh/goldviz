@@ -1,38 +1,40 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Phone, Mail, Facebook, Instagram } from "lucide-react";
+import { Phone, Mail, MapPin, Clock, Facebook, Instagram } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
+import { SITE, whatsappLink, ADDRESS_LINE, MAPS_URL } from "@/lib/site";
 
 const QUICK_LINKS = [
   { label: "Home", href: "/" },
-  { label: "Services", href: "/#services" },
-  { label: "About", href: "/#why-us" },
+  { label: "Why Goldviz", href: "/#why-us" },
+  { label: "How It Works", href: "/#how-it-works" },
   { label: "Contact", href: "/#contact" },
 ];
 
 const SERVICE_LINKS = [
   { label: "Umrah Packages", href: "/services/umrah" },
-  { label: "Visa Appointments", href: "/services/visa-appointments" },
-  { label: "Travel Insurance", href: "/services/travel-insurance" },
+  { label: "Honeymoon Packages", href: "/services/honeymoon" },
   { label: "Holiday Tours", href: "/services/holiday-tours" },
   { label: "Air Tickets", href: "/services/air-tickets" },
-  { label: "Free Consultation", href: "/#contact" },
+  { label: "Hotel Bookings", href: "/services/hotels" },
+  { label: "Visa Consultancy", href: "/services/visa-consultancy" },
+  { label: "Travel Insurance", href: "/services/travel-insurance" },
 ];
 
 const SOCIAL_LINKS = [
   {
     Icon: Facebook,
-    href: "https://www.facebook.com/profile.php?id=61568150724674",
+    href: SITE.social.facebook,
     label: "Facebook",
   },
   {
     Icon: Instagram,
-    href: "https://www.instagram.com/GoldvizTravels",
+    href: SITE.social.instagram,
     label: "Instagram",
   },
   {
     Icon: FaWhatsapp,
-    href: "https://wa.me/923020438715",
+    href: whatsappLink(),
     label: "WhatsApp",
   },
 ];
@@ -47,7 +49,7 @@ export default function Footer() {
             <div className="mb-2">
               <Image
                 src="/logo.webp"
-                alt="GoldViz Travels & Tours"
+                alt="Goldviz Travels & Tours"
                 width={200}
                 height={70}
                 className="h-24 w-auto object-contain"
@@ -57,8 +59,8 @@ export default function Footer() {
               Where Comfort Meets True Care.
             </p>
             <p className="font-[family-name:var(--font-body)] text-white/40 text-xs leading-relaxed">
-              Your trusted travel partner for Umrah, ticketing, visas, hotels,
-              and more — serving families across Pakistan.
+              Umrah, honeymoon and holiday packages, visa consultancy,
+              tickets and insurance, serving families and couples across Pakistan.
             </p>
           </div>
 
@@ -108,18 +110,18 @@ export default function Footer() {
             <ul className="space-y-3 mb-6">
               <li>
                 <a
-                  href="tel:+923020438715"
+                  href={SITE.phoneHref}
                   className="flex items-center gap-2.5 text-white/50 hover:text-[#c9a227] transition-colors group"
                 >
                   <Phone size={14} className="shrink-0 text-[#c9a227]" strokeWidth={1.75} />
                   <span className="font-[family-name:var(--font-body)] text-sm">
-                    +92-302-0438715
+                    {SITE.phone}
                   </span>
                 </a>
               </li>
               <li>
                 <a
-                  href="https://wa.me/923020438715"
+                  href={whatsappLink()}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2.5 text-white/50 hover:text-[#c9a227] transition-colors"
@@ -132,14 +134,33 @@ export default function Footer() {
               </li>
               <li>
                 <a
-                  href="mailto:travel@goldviz.com.pk"
+                  href={`mailto:${SITE.email}`}
                   className="flex items-center gap-2.5 text-white/50 hover:text-[#c9a227] transition-colors"
                 >
                   <Mail size={14} className="shrink-0 text-[#c9a227]" strokeWidth={1.75} />
                   <span className="font-[family-name:var(--font-body)] text-sm break-all">
-                    travel@goldviz.com.pk
+                    {SITE.email}
                   </span>
                 </a>
+              </li>
+              <li>
+                <a
+                  href={MAPS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-start gap-2.5 text-white/50 hover:text-[#c9a227] transition-colors"
+                >
+                  <MapPin size={14} className="shrink-0 text-[#c9a227] mt-0.5" strokeWidth={1.75} />
+                  <address className="not-italic font-[family-name:var(--font-body)] text-sm leading-relaxed">
+                    {ADDRESS_LINE}
+                  </address>
+                </a>
+              </li>
+              <li className="flex items-start gap-2.5 text-white/50">
+                <Clock size={14} className="shrink-0 text-[#c9a227] mt-0.5" strokeWidth={1.75} />
+                <span className="font-[family-name:var(--font-body)] text-sm leading-relaxed">
+                  Office hours: {SITE.hours.office}
+                </span>
               </li>
             </ul>
 
@@ -164,7 +185,7 @@ export default function Footer() {
         {/* Bottom bar */}
         <div className="border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2">
           <p className="font-[family-name:var(--font-body)] text-white/30 text-xs">
-            © 2026 GoldViz Travels & Tours · All Rights Reserved
+            © {new Date().getFullYear()} Goldviz Travels & Tours · All Rights Reserved
           </p>
           <p className="font-[family-name:var(--font-body)] text-white/20 text-xs">
             www.goldviztravels.com

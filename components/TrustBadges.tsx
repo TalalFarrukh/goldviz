@@ -86,7 +86,7 @@ export default function TrustBadges() {
           >
             <Image
               src="/fjLogo.webp"
-              alt="FlyJinnah — Airline Partner"
+              alt="FlyJinnah — Authorized Agent"
               width={2000}
               height={1126}
               className="h-[100px] object-contain"

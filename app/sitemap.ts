@@ -1,69 +1,34 @@
 import type { MetadataRoute } from "next";
 import { TOURS } from "@/data/tours";
+import { PUBLISHED_PACKAGES } from "@/data/packages";
+import { SITE } from "@/lib/site";
 
-const BASE_URL = "https://goldviztravels.com";
+type Entry = MetadataRoute.Sitemap[number];
+
+const route = (
+  path: string,
+  priority: number,
+  changeFrequency: Entry["changeFrequency"] = "monthly"
+): Entry => ({
+  url: `${SITE.url}${path}`,
+  lastModified: new Date(),
+  changeFrequency,
+  priority,
+});
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
-
-  const staticRoutes: MetadataRoute.Sitemap = [
-    { url: BASE_URL, lastModified: now, changeFrequency: "monthly", priority: 1 },
-    {
-      url: `${BASE_URL}/services/umrah`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: `${BASE_URL}/services/visa-appointments`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: `${BASE_URL}/services/travel-insurance`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${BASE_URL}/services/holiday-tours`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.9,
-    },
-    {
-      url: `${BASE_URL}/services/air-tickets`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${BASE_URL}/#services`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    {
-      url: `${BASE_URL}/#why-us`,
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.6,
-    },
-    {
-      url: `${BASE_URL}/#contact`,
-      lastModified: now,
-      changeFrequency: "yearly",
-      priority: 0.7,
-    },
+  return [
+    route("", 1, "weekly"),
+    route("/services/umrah", 0.9),
+    route("/services/honeymoon", 0.9),
+    route("/services/holiday-tours", 0.9),
+    route("/services/visa-consultancy", 0.9),
+    route("/services/air-tickets", 0.8),
+    route("/services/hotels", 0.8),
+    route("/services/travel-insurance", 0.8),
+    ...TOURS.map((tour) => route(`/services/holiday-tours/${tour.slug}`, 0.8)),
+    ...(PUBLISHED_PACKAGES.length > 0
+      ? [route("/packages", 0.9, "weekly"), ...PUBLISHED_PACKAGES.map((p) => route(`/packages/${p.slug}`, 0.8, "weekly"))]
+      : []),
   ];
-
-  const tourRoutes: MetadataRoute.Sitemap = TOURS.map((tour) => ({
-    url: `${BASE_URL}/services/holiday-tours/${tour.slug}`,
-    lastModified: now,
-    changeFrequency: "monthly" as const,
-    priority: 0.7,
-  }));
-
-  return [...staticRoutes, ...tourRoutes];
 }

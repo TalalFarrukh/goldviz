@@ -1,3 +1,6 @@
+// PLACEHOLDER samples, not real reviews. The section is hidden on the homepage
+// (app/page.tsx). Replace with real customer reviews before showing it again.
+
 export interface Testimonial {
   id: string;
   quote: string;
@@ -20,7 +23,7 @@ export const TESTIMONIALS: Testimonial[] = [
   {
     id: "t2",
     quote:
-      "I've used many travel agencies but none came close to the level of care GoldViz showed us. They treated our parents like their own family. Truly outstanding service.",
+      "I've used many travel agencies but none came close to the level of care Goldviz showed us. They treated our parents like their own family. Truly outstanding service.",
     name: "Ahmed R.",
     city: "Lahore",
     rating: 5,
