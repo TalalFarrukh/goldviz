@@ -13,7 +13,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
 
 export default function HowItWorks() {
   return (
-    <section
+    <section id="how-it-works"
       aria-label="How our travel booking process works"
       className="py-20 lg:py-28"
       style={{ backgroundColor: "#faf7f0" }}

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { ChevronRight } from "lucide-react";
 
@@ -15,6 +16,16 @@ interface ServiceHeroProps {
   highlight?: string;
   subtitle: string;
   breadcrumbs?: BreadcrumbItem[];
+  /** 16:9 header image (docs/asset-prompts.md S1–S6). Gradient until set. */
+  image?: string | null;
+  /**
+   * "cover": image fills the header behind the text (default).
+   * "right": on large screens the image sits in the right half and the text
+   * keeps the left half, for photos whose subject isn't on the right.
+   */
+  imageLayout?: "cover" | "right";
+  /** Tailwind object-position classes for the cover image, e.g. to keep the subject in frame on phones. */
+  imagePosition?: string;
 }
 
 export default function ServiceHero({
@@ -23,9 +34,30 @@ export default function ServiceHero({
   highlight,
   subtitle,
   breadcrumbs,
+  image,
+  imageLayout = "cover",
+  imagePosition = "object-center",
 }: ServiceHeroProps) {
+  const split = image && imageLayout === "right";
+
   return (
     <section className="relative bg-gradient-to-br from-[#1a1a2e] via-[#1a1a2e] to-[#0d2016] pt-32 lg:pt-40 pb-20 lg:pb-24 overflow-hidden">
+      {image && !split && (
+        <>
+          <Image src={image} alt="" fill priority sizes="100vw" className={`object-cover ${imagePosition}`} />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#1a1a2e]/90 via-[#1a1a2e]/60 to-[#1a1a2e]/20" />
+        </>
+      )}
+      {split && (
+        <div className="absolute inset-0 lg:left-1/2">
+          <Image src={image} alt="" fill priority sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover object-[90%_50%] lg:object-center" />
+          {/* phones/tablets: image sits behind the text, so darken it */}
+          <div className="absolute inset-0 bg-[#1a1a2e]/75 lg:hidden" />
+          {/* desktop: soft fade into the navy text side */}
+          <div className="absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-[#1a1a2e] to-transparent hidden lg:block" />
+        </div>
+      )}
+
       {/* Decorative accents */}
       <div className="absolute inset-0 pointer-events-none">
         <motion.div
@@ -41,6 +73,7 @@ export default function ServiceHero({
       </div>
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className={split ? "lg:max-w-[46%]" : undefined}>
         {breadcrumbs && breadcrumbs.length > 0 && (
           <motion.nav
             aria-label="Breadcrumb"
@@ -97,6 +130,7 @@ export default function ServiceHero({
         >
           {subtitle}
         </motion.p>
+        </div>
       </div>
     </section>
   );

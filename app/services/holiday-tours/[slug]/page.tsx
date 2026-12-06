@@ -1,275 +1,266 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Star, Moon, BedDouble, Plane, ArrowRight, SlidersHorizontal, Stamp, Users, Sun, Info, CalendarDays, Wallet } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ServiceHero from "@/components/ServiceHero";
 import ServiceCTA from "@/components/ServiceCTA";
+import PriceTag from "@/components/PriceTag";
 import ScrollToTopButton from "@/components/ScrollToTopButton";
+import IncludedLists from "@/components/IncludedLists";
+import FlightPackageCard from "@/components/FlightPackageCard";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/Motion";
-import { TOURS } from "@/data/tours";
-import { CheckCircle2, XCircle, MapPin, BedDouble, Sparkles, Star } from "lucide-react";
+import { TOURS, findTour, visaBadge, type VisaStatus } from "@/data/tours";
+import { packagesFor } from "@/data/packages";
+import { FLIGHT_PACKAGE_DISCLAIMER, formatPKR, whatsappLink } from "@/lib/site";
+import { JsonLd, destinationSchema } from "@/lib/schema";
+
+const VISA_LABEL: Record<VisaStatus, string> = {
+  included: "Included",
+  "on-arrival": "Free on arrival",
+  "not-included": "Not included",
+};
 
 export function generateStaticParams() {
   return TOURS.map((t) => ({ slug: t.slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const tour = TOURS.find((t) => t.slug === slug);
-  if (!tour) return { title: "Holiday Tour Not Found" };
+  const tour = findTour(slug);
+  if (!tour) return { title: "Destination Not Found" };
+  const badge = visaBadge(tour);
+  const lead = tour.priceFrom
+    ? `${tour.destination} land packages from ${formatPKR(tour.priceFrom)} per person${badge ? `, ${badge.toLowerCase()}` : ""}.`
+    : `Tailor-made ${tour.destination} trips from Pakistan.`;
   return {
-    title: `${tour.destination}, ${tour.country} — Holiday Package`,
-    description: `${tour.intro} Book your ${tour.destination} holiday with GoldViz Travels & Tours.`,
+    title: `${tour.destination} Tour Packages from Pakistan`,
+    description: `${lead} ${tour.summary} Planned your way by Goldviz Travels & Tours.`,
     alternates: { canonical: `/services/holiday-tours/${tour.slug}` },
   };
 }
 
-export default async function TourPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function DestinationPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const tour = TOURS.find((t) => t.slug === slug);
+  const tour = findTour(slug);
   if (!tour) notFound();
+
+  const flightPackages = packagesFor(tour.slug);
+  const cheapestFlightPackage = flightPackages
+    .filter((p) => p.pricePerPerson)
+    .sort((a, b) => a.pricePerPerson! - b.pricePerPerson!)[0];
+
+  const pkg = tour.startingPackage;
+  const badge = visaBadge(tour);
+  const enquiry = pkg
+    ? `Hi GTT, I'm interested in the ${pkg.name} package for ${tour.destination}.`
+    : `Hi GTT, I'd like to plan a trip to ${tour.destination}.`;
+
+  const facts = pkg
+    ? [
+        { Icon: Moon, label: "Duration", value: `${pkg.days} days / ${pkg.nights} nights` },
+        { Icon: Users, label: "Priced for", value: "2 adults, twin sharing" },
+        { Icon: Stamp, label: "Visa", value: VISA_LABEL[pkg.visa] },
+      ]
+    : tour.typical
+      ? [
+          { Icon: CalendarDays, label: "Length", value: tour.typical.length },
+          { Icon: BedDouble, label: "Stay", value: tour.typical.stay },
+          { Icon: Wallet, label: "Price", value: "Quoted for your plan" },
+        ]
+      : [];
 
   return (
     <>
       <Navbar />
+      {tour.priceFrom && <JsonLd data={destinationSchema(tour)} />}
       <main>
         <ServiceHero
-          eyebrow={tour.country}
-          title={tour.destination}
-          highlight={`— ${tour.tagline}`}
+          eyebrow="Destination"
+          title={`${tour.destination}:`}
+          highlight={tour.tagline}
           subtitle={tour.intro}
+          image={tour.image.header}
           breadcrumbs={[
             { label: "Home", href: "/" },
-            { label: "Holiday Tours", href: "/services/holiday-tours" },
+            { label: "Destinations", href: "/services/holiday-tours" },
             { label: tour.destination },
           ]}
         />
 
-        {/* Highlights */}
         <section className="py-20 lg:py-24 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14">
-              {/* Highlights */}
-              <Reveal x={-30} y={0}>
-                <p className="text-[#6b9e2b] font-[family-name:var(--font-body)] font-bold uppercase tracking-widest text-xs mb-3 flex items-center gap-2">
-                  <Sparkles size={14} className="animate-pulse-slow" /> Tour Highlights
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-5 gap-10 lg:gap-14">
+            {/* Highlights + typical trip */}
+            <div className="lg:col-span-3">
+              <Reveal>
+                <p className="text-[#6b9e2b] font-[family-name:var(--font-body)] font-bold uppercase tracking-widest text-xs mb-3">
+                  Highlights
                 </p>
                 <h2 className="font-[family-name:var(--font-heading)] text-3xl sm:text-4xl font-bold text-[#1a1a2e] mb-6">
-                  What Makes This Trip Special
+                  Why People Love {tour.destination}
                 </h2>
-                <StaggerGroup className="space-y-3" stagger={0.08}>
-                  {tour.highlights.map((h) => (
-                    <StaggerItem key={h}>
-                      <div className="group flex items-start gap-3 font-[family-name:var(--font-body)] text-[#1a1a2e] text-base hover:bg-white/60 hover:px-3 hover:py-2 hover:-mx-3 hover:-my-2 rounded-xl transition-all duration-300">
-                        <Star
-                          size={18}
-                          className="text-[#c9a227] shrink-0 mt-0.5 group-hover:scale-125 group-hover:rotate-12 transition-transform duration-300"
-                          strokeWidth={2}
-                          fill="#c9a227"
-                        />
-                        {h}
-                      </div>
-                    </StaggerItem>
-                  ))}
-                </StaggerGroup>
               </Reveal>
-
-              {/* Hotel + meta */}
-              <Reveal x={30} y={0} delay={0.15}>
-                <div className="bg-gradient-to-br from-[#1a1a2e] to-[#0d2016] rounded-3xl p-8 lg:p-10 border-2 border-[#c9a227]/30 shadow-xl">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-12 h-12 rounded-full bg-[#c9a227]/20 flex items-center justify-center">
-                    <MapPin size={22} className="text-[#c9a227]" />
-                  </div>
-                  <div>
-                    <p className="font-[family-name:var(--font-body)] text-[#c9a227] text-xs font-bold uppercase tracking-widest">
-                      Destination
-                    </p>
-                    <p className="font-[family-name:var(--font-heading)] text-white text-2xl font-bold">
-                      {tour.destination}, {tour.country}
-                    </p>
-                  </div>
-                </div>
-
-                {tour.hotelsNote && (
-                  <div className="flex items-start gap-3 pt-6 border-t border-white/10">
-                    <BedDouble size={20} className="text-[#c9a227] shrink-0 mt-1" />
-                    <div>
-                      <p className="font-[family-name:var(--font-body)] text-[#c9a227] text-xs font-bold uppercase tracking-widest mb-1">
-                        Accommodation
-                      </p>
-                      <p className="font-[family-name:var(--font-body)] text-white/80 text-sm leading-relaxed">
-                        {tour.hotelsNote}
-                      </p>
+              <StaggerGroup className="space-y-3 mb-12" stagger={0.08}>
+                {tour.highlights.map((h) => (
+                  <StaggerItem key={h}>
+                    <div className="flex items-start gap-3 font-[family-name:var(--font-body)] text-[#1a1a2e] text-base">
+                      <Star size={18} className="text-[#c9a227] shrink-0 mt-0.5" fill="#c9a227" />
+                      {h}
                     </div>
-                  </div>
-                )}
+                  </StaggerItem>
+                ))}
+              </StaggerGroup>
 
-                <div className="mt-8 pt-6 border-t border-white/10 text-center">
-                  <p className="text-white/40 font-[family-name:var(--font-body)] text-xs">
-                    Pricing &amp; dates available on enquiry — talk to our team
-                    for the latest packages.
-                  </p>
-                </div>
-              </div>
-              </Reveal>
-            </div>
-          </div>
-        </section>
-
-        {/* Packages (if any) */}
-        {tour.packages && tour.packages.length > 0 && (
-          <section className="py-20 lg:py-24 bg-[#faf7f0]">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <Reveal className="text-center mb-12">
-                <p className="text-[#6b9e2b] font-[family-name:var(--font-body)] font-bold uppercase tracking-widest text-xs mb-3">
-                  Choose Your Itinerary
-                </p>
-                <h2 className="font-[family-name:var(--font-heading)] text-3xl sm:text-4xl font-bold text-[#1a1a2e] mb-4">
-                  Package Options
-                </h2>
-              </Reveal>
-              <StaggerGroup className="grid grid-cols-1 md:grid-cols-3 gap-6" stagger={0.1}>
-                {tour.packages.map((pkg) => (
-                  <StaggerItem key={pkg.name}>
-                  <div
-                    className="group h-full bg-white rounded-2xl p-7 border border-[#e8e0d0] hover:shadow-xl hover:border-[#c9a227] hover:-translate-y-1 transition-all duration-300"
-                  >
-                    <h3 className="font-[family-name:var(--font-heading)] font-bold text-[#1a1a2e] text-xl mb-2 group-hover:text-[#c9a227] transition-colors">
-                      {pkg.name}
-                    </h3>
-                    <p className="font-[family-name:var(--font-body)] text-[#c9a227] text-sm font-bold uppercase tracking-wide mb-5">
-                      {pkg.duration}
+              {tour.bestTime && (
+                <Reveal>
+                  <div className="flex items-start gap-3 rounded-2xl bg-[#c9a227]/10 border border-[#c9a227]/25 px-5 py-4 mb-8">
+                    <Sun size={20} className="text-[#c9a227] shrink-0 mt-0.5" />
+                    <p className="font-[family-name:var(--font-body)] text-[#1a1a2e] text-sm leading-relaxed">
+                      <span className="font-bold">Best time to go: </span>
+                      {tour.bestTime}
                     </p>
-                    {pkg.highlights && (
-                      <ul className="space-y-2">
-                        {pkg.highlights.map((h) => (
-                          <li
-                            key={h}
-                            className="flex items-start gap-2 font-[family-name:var(--font-body)] text-[#1a1a2e] text-sm"
-                          >
-                            <CheckCircle2
-                              size={15}
-                              className="text-[#6b9e2b] shrink-0 mt-0.5"
-                              strokeWidth={2}
-                            />
-                            {h}
+                  </div>
+                </Reveal>
+              )}
+
+              <Reveal>
+                <div className="rounded-3xl border border-[#e8e0d0] bg-[#faf7f0] p-7 sm:p-8">
+                  <p className="text-[#6b9e2b] font-[family-name:var(--font-body)] font-bold uppercase tracking-widest text-xs mb-2">
+                    {pkg ? "Our Starting Package" : "How We Plan It"}
+                  </p>
+                  <h3 className="font-[family-name:var(--font-heading)] text-2xl font-bold text-[#1a1a2e] mb-1">
+                    {pkg ? pkg.name : `Your ${tour.destination} Trip`}
+                  </h3>
+                  <p className="font-[family-name:var(--font-body)] text-[#7a7a7a] text-sm mb-6">
+                    {pkg
+                      ? "A ready-made starting point. Keep it as it is, or change anything to suit you."
+                      : "Every trip is built from your dates, budget and the places you want to see."}
+                  </p>
+                  <dl className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                    {facts.map(({ Icon, label, value }) => (
+                      <div key={label}>
+                        <dt className="flex items-center gap-1.5 font-[family-name:var(--font-body)] text-[#6b9e2b] text-xs font-bold uppercase tracking-widest mb-1">
+                          <Icon size={13} /> {label}
+                        </dt>
+                        <dd className="font-[family-name:var(--font-body)] text-[#1a1a2e] text-sm font-bold">{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                  {pkg && (
+                    <div className="mt-6">
+                      <p className="flex items-center gap-1.5 font-[family-name:var(--font-body)] text-[#6b9e2b] text-xs font-bold uppercase tracking-widest mb-2">
+                        <BedDouble size={13} /> Stay
+                      </p>
+                      <ul className="space-y-1.5">
+                        {pkg.stay.map((line) => (
+                          <li key={line} className="font-[family-name:var(--font-body)] text-[#1a1a2e] text-sm">
+                            {line}
                           </li>
                         ))}
                       </ul>
-                    )}
-                  </div>
-                  </StaggerItem>
-                ))}
-              </StaggerGroup>
-            </div>
-          </section>
-        )}
-
-        {/* Inclusions / Exclusions */}
-        <section className="py-20 lg:py-24 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Inclusions */}
-              <Reveal x={-30} y={0} className="bg-[#6b9e2b]/5 rounded-3xl p-8 lg:p-10 border border-[#6b9e2b]/20">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-10 h-10 rounded-full bg-[#6b9e2b]/15 flex items-center justify-center">
-                    <CheckCircle2 size={20} className="text-[#6b9e2b]" strokeWidth={2} />
-                  </div>
-                  <h3 className="font-[family-name:var(--font-heading)] font-bold text-[#1a1a2e] text-2xl">
-                    Package Includes
-                  </h3>
+                    </div>
+                  )}
+                  <p className="mt-6 pt-5 border-t border-[#e8e0d0] flex items-start gap-2 font-[family-name:var(--font-body)] text-[#5a5a5a] text-sm">
+                    <SlidersHorizontal size={16} className="text-[#c9a227] shrink-0 mt-0.5" />
+                    Cities, number of nights, hotels and tours can all be changed to suit your plans and budget.
+                  </p>
                 </div>
-                <ul className="space-y-2.5">
-                  {tour.inclusions.map((item) => (
-                    <li
-                      key={item}
-                      className="flex items-start gap-2.5 font-[family-name:var(--font-body)] text-[#1a1a2e] text-sm"
-                    >
-                      <CheckCircle2
-                        size={16}
-                        className="text-[#6b9e2b] shrink-0 mt-0.5"
-                        strokeWidth={2}
-                      />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </Reveal>
-
-              {/* Exclusions */}
-              <Reveal x={30} y={0} delay={0.1} className="bg-[#faf7f0] rounded-3xl p-8 lg:p-10 border border-[#e8e0d0]">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-10 h-10 rounded-full bg-[#7a7a7a]/15 flex items-center justify-center">
-                    <XCircle size={20} className="text-[#7a7a7a]" strokeWidth={2} />
-                  </div>
-                  <h3 className="font-[family-name:var(--font-heading)] font-bold text-[#1a1a2e] text-2xl">
-                    Not Included
-                  </h3>
-                </div>
-                <ul className="space-y-2.5">
-                  {tour.exclusions.map((item) => (
-                    <li
-                      key={item}
-                      className="flex items-start gap-2.5 font-[family-name:var(--font-body)] text-[#1a1a2e] text-sm"
-                    >
-                      <XCircle
-                        size={16}
-                        className="text-[#7a7a7a] shrink-0 mt-0.5"
-                        strokeWidth={2}
-                      />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
               </Reveal>
             </div>
+
+            {/* Price card */}
+            <Reveal delay={0.1} className="lg:col-span-2">
+              <div className="bg-gradient-to-br from-[#1a1a2e] to-[#0d2016] rounded-3xl p-8 border-2 border-[#c9a227]/30 shadow-xl lg:sticky lg:top-28">
+                <div className="flex items-center justify-between gap-3 mb-3">
+                  <p className="font-[family-name:var(--font-body)] text-[#c9a227] text-xs font-bold uppercase tracking-widest">
+                    {tour.destination} trips
+                  </p>
+                  {badge && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#6b9e2b]/20 border border-[#6b9e2b]/40 px-2.5 py-1 font-[family-name:var(--font-body)] text-[11px] font-bold text-[#a8d46a]">
+                      <Stamp size={11} /> {badge}
+                    </span>
+                  )}
+                </div>
+                <PriceTag priceFrom={tour.priceFrom} tone="dark" showForTwo showNote={Boolean(tour.priceFrom)} />
+                <a
+                  href={whatsappLink(enquiry)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-track="destination_price_card"
+                  className="mt-6 flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1faa53] text-white font-[family-name:var(--font-body)] font-bold text-sm px-6 py-3.5 rounded-full transition-colors"
+                >
+                  <FaWhatsapp size={18} /> {pkg ? "Ask about this package" : `Plan my ${tour.destination} trip`}
+                </a>
+
+                {cheapestFlightPackage && (
+                  <Link
+                    href={`/packages/${cheapestFlightPackage.slug}`}
+                    className="group mt-5 flex items-center justify-between gap-3 rounded-2xl border border-[#c9a227]/40 bg-white/5 hover:bg-white/10 px-4 py-3 transition-colors"
+                  >
+                    <span className="font-[family-name:var(--font-body)] text-sm text-white/80">
+                      <span className="flex items-center gap-1.5 text-[#e8c84a] font-bold text-xs uppercase tracking-widest mb-0.5">
+                        <Plane size={12} /> With flights
+                      </span>
+                      Packages from {formatPKR(cheapestFlightPackage.pricePerPerson!)}
+                    </span>
+                    <ArrowRight size={16} className="text-[#e8c84a] group-hover:translate-x-1 transition-transform" />
+                  </Link>
+                )}
+              </div>
+            </Reveal>
           </div>
         </section>
 
-        {/* Optional add-ons */}
-        {tour.addons && tour.addons.length > 0 && (
-          <section className="py-20 lg:py-24 bg-gradient-to-br from-[#1a1a2e] to-[#0d2016]">
-            <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-              <Reveal>
-                <p className="text-[#c9a227] font-[family-name:var(--font-body)] font-bold uppercase tracking-widest text-xs mb-3 flex items-center justify-center gap-2">
-                  <Sparkles size={14} className="animate-pulse-slow" /> Make It Unforgettable
+        <section className="pb-20 lg:pb-24 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            {pkg ? (
+              <IncludedLists inclusions={pkg.included} exclusions={pkg.notIncluded} includedTitle="Included in This Package" />
+            ) : (
+              tour.typical && (
+                <IncludedLists inclusions={tour.typical.included} exclusions={tour.typical.notIncluded} includedTitle="Usually Included" />
+              )
+            )}
+            {pkg && pkg.visa !== "not-included" && (
+              <p className="mt-4 font-[family-name:var(--font-body)] text-[#7a7a7a] text-xs">
+                Visa approval is decided solely by the embassy or immigration authority.
+              </p>
+            )}
+            {pkg?.note && (
+              <p className="mt-6 flex items-start gap-2 rounded-2xl border border-[#e8e0d0] bg-white px-5 py-4 font-[family-name:var(--font-body)] text-[#5a5a5a] text-sm">
+                <Info size={16} className="text-[#c9a227] shrink-0 mt-0.5" />
+                {pkg.note}
+              </p>
+            )}
+          </div>
+        </section>
+
+        {flightPackages.length > 0 && (
+          <section className="py-20 lg:py-24 bg-[#faf7f0]">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <Reveal className="mb-10">
+                <p className="text-[#6b9e2b] font-[family-name:var(--font-body)] font-bold uppercase tracking-widest text-xs mb-3">
+                  Ready to Book
                 </p>
-                <h2 className="font-[family-name:var(--font-heading)] text-3xl sm:text-4xl font-bold text-white mb-4">
-                  Optional Luxury Add-ons
+                <h2 className="font-[family-name:var(--font-heading)] text-3xl sm:text-4xl font-bold text-[#1a1a2e]">
+                  {tour.destination} Packages with Flights
                 </h2>
-                <p className="font-[family-name:var(--font-body)] text-white/60 text-base sm:text-lg mb-10 max-w-2xl mx-auto">
-                  Available on request — let us know during enquiry.
-                </p>
               </Reveal>
-              <StaggerGroup className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left" stagger={0.08}>
-                {tour.addons.map((a) => (
-                  <StaggerItem key={a}>
-                    <div className="group flex items-center gap-3 bg-white/5 hover:bg-white/10 border border-[#c9a227]/20 hover:border-[#c9a227]/60 rounded-xl px-5 py-4 hover:scale-[1.02] transition-all duration-300 cursor-default">
-                      <Sparkles size={16} className="text-[#c9a227] shrink-0 group-hover:scale-125 group-hover:rotate-12 transition-transform duration-300" />
-                      <span className="font-[family-name:var(--font-body)] text-white text-sm">
-                        {a}
-                      </span>
-                    </div>
-                  </StaggerItem>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {flightPackages.map((pkg) => (
+                  <FlightPackageCard key={pkg.slug} pkg={pkg} />
                 ))}
-              </StaggerGroup>
+              </div>
+              <p className="font-[family-name:var(--font-body)] text-[#7a7a7a] text-xs mt-6 max-w-3xl">{FLIGHT_PACKAGE_DISCLAIMER}</p>
             </div>
           </section>
         )}
 
         <ServiceCTA
           heading={`Ready for ${tour.destination}?`}
-          subheading="Send us your preferred dates and group size — we'll build a package around you."
-          whatsappText={`Hi GTT, I'd like to enquire about the ${tour.destination} package.`}
+          subheading="Tell us your dates, departure city and how many are travelling. We'll put together a trip that fits."
+          whatsappText={enquiry}
         />
       </main>
       <Footer />

@@ -5,6 +5,7 @@ import ServiceHero from "@/components/ServiceHero";
 import ServiceCTA from "@/components/ServiceCTA";
 import UmrahSpotlight from "@/components/UmrahSpotlight";
 import ScrollToTopButton from "@/components/ScrollToTopButton";
+import MediaFrame from "@/components/MediaFrame";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/Motion";
 import {
   CheckCircle2,
@@ -18,7 +19,7 @@ import {
 export const metadata: Metadata = {
   title: "Umrah Packages — Custom Family & Group Journeys",
   description:
-    "Tailored Umrah packages from GoldViz Travels & Tours — visa, hotels near Haram, flights and 24/7 support. Trusted Umrah agent in Pakistan, TAAP registered.",
+    "Tailored Umrah packages from Goldviz Travels & Tours — visa, hotels near Haram, flights and support throughout your journey. Trusted Umrah agent in Pakistan, TAAP registered.",
   alternates: { canonical: "/services/umrah" },
 };
 
@@ -31,7 +32,7 @@ const FEATURES = [
   {
     icon: CheckCircle2,
     title: "Visa & Documentation",
-    text: "Full Umrah visa processing — we handle every form, every approval.",
+    text: "Your Umrah visa is part of the package, with every form prepared and checked for you.",
   },
   {
     icon: BedDouble,
@@ -61,13 +62,14 @@ export default function UmrahPage() {
       <Navbar />
       <main>
         <ServiceHero
-          eyebrow="Featured Service"
+          image="/media/headers/umrah.webp"
+          imageLayout="right"
+          eyebrow="Umrah Packages"
           title="Umrah Packages —"
           highlight="Crafted with Care"
           subtitle="Umrah is more than a trip. We handle every detail with the respect it deserves, so you can focus entirely on your ibadah."
           breadcrumbs={[
             { label: "Home", href: "/" },
-            { label: "Services", href: "/#services" },
             { label: "Umrah" },
           ]}
         />
@@ -107,6 +109,52 @@ export default function UmrahPage() {
                   </div>
                 </StaggerItem>
               ))}
+            </StaggerGroup>
+          </div>
+        </section>
+
+        {/* Care in the details (U2 + U4) */}
+        <section className="py-20 lg:py-24 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <Reveal className="max-w-2xl mb-10">
+              <p className="text-[#6b9e2b] font-[family-name:var(--font-body)] font-bold uppercase tracking-widest text-xs mb-3">
+                Care in the Details
+              </p>
+              <h2 className="font-[family-name:var(--font-heading)] text-3xl sm:text-4xl font-bold text-[#1a1a2e] leading-tight">
+                So Your Mind Stays on <span className="text-[#c9a227]">Your Ibadah</span>
+              </h2>
+            </Reveal>
+            <StaggerGroup className="grid grid-cols-1 md:grid-cols-5 gap-6">
+              <StaggerItem className="md:col-span-2">
+                <figure>
+                  <MediaFrame
+                    src="/media/umrah/prayer-mat.webp"
+                    alt="A prayer mat and tasbih in soft morning light"
+                    aspect="aspect-[4/5] md:aspect-auto md:h-[440px]"
+                    sizes="(min-width: 768px) 40vw, 100vw"
+                    className="rounded-3xl"
+                  />
+                  <figcaption className="mt-4 font-[family-name:var(--font-body)] text-[#5a5a5a] text-sm leading-relaxed">
+                    <span className="block font-[family-name:var(--font-heading)] font-bold text-[#1a1a2e] text-lg mb-1">Time for what matters</span>
+                    Paperwork, check-ins and transfers are handled, so your days are free for prayer and reflection.
+                  </figcaption>
+                </figure>
+              </StaggerItem>
+              <StaggerItem className="md:col-span-3">
+                <figure>
+                  <MediaFrame
+                    src="/media/umrah/dates-hospitality.webp"
+                    alt="Dates, Arabic coffee and water served on a carved wooden table"
+                    aspect="aspect-[16/10] md:aspect-auto md:h-[440px]"
+                    sizes="(min-width: 768px) 60vw, 100vw"
+                    className="rounded-3xl"
+                  />
+                  <figcaption className="mt-4 font-[family-name:var(--font-body)] text-[#5a5a5a] text-sm leading-relaxed">
+                    <span className="block font-[family-name:var(--font-heading)] font-bold text-[#1a1a2e] text-lg mb-1">Looked after like family</span>
+                    Comfortable hotels, a team that answers when you call, and extra care for elders travelling with you.
+                  </figcaption>
+                </figure>
+              </StaggerItem>
             </StaggerGroup>
           </div>
         </section>

@@ -38,7 +38,7 @@ export default function WhyUs() {
   return (
     <section
       id="why-us"
-      aria-label="Why families trust GoldViz Travels"
+      aria-label="Why families trust Goldviz Travels"
       className="py-20 lg:py-28"
       style={{ backgroundColor: "#faf7f0" }}
     >
@@ -49,7 +49,7 @@ export default function WhyUs() {
             Our Promise
           </p>
           <h2 className="font-[family-name:var(--font-heading)] text-3xl sm:text-4xl lg:text-5xl font-bold text-[#1a1a2e] mb-4">
-            Why Families Trust GoldViz
+            Why Families Trust Goldviz
           </h2>
           <p className="font-[family-name:var(--font-body)] text-[#7a7a7a] text-base sm:text-lg max-w-xl mx-auto">
             Your peace of mind is our responsibility — from booking to your safe return.

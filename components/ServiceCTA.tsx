@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Phone, ArrowRight } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
+import { SITE, whatsappLink, DEFAULT_WA_TEXT } from "@/lib/site";
 
 interface ServiceCTAProps {
   heading: string;
@@ -11,9 +12,9 @@ interface ServiceCTAProps {
 export default function ServiceCTA({
   heading,
   subheading = "Speak to our team — we'll guide you through every step.",
-  whatsappText = "Hi GTT, I'd like to enquire about your services.",
+  whatsappText = DEFAULT_WA_TEXT,
 }: ServiceCTAProps) {
-  const waLink = `https://wa.me/923020438715?text=${encodeURIComponent(whatsappText)}`;
+  const waLink = whatsappLink(whatsappText);
 
   return (
     <section className="py-20 lg:py-24 bg-[#faf7f0]">
@@ -29,17 +30,18 @@ export default function ServiceCTA({
             href={waLink}
             target="_blank"
             rel="noopener noreferrer"
+            data-track="service_cta"
             className="group inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#1faa53] text-white font-[family-name:var(--font-body)] font-bold text-sm px-7 py-3.5 rounded-full transition-all duration-200 shadow-md hover:shadow-xl hover:-translate-y-0.5 hover:scale-105"
           >
             <FaWhatsapp size={18} className="group-hover:rotate-12 transition-transform duration-200" />
             WhatsApp Us
           </a>
           <a
-            href="tel:+923020438715"
+            href={SITE.phoneHref}
             className="group inline-flex items-center gap-2 bg-[#c9a227] hover:bg-[#e8c84a] text-[#1a1a2e] font-[family-name:var(--font-body)] font-bold text-sm px-7 py-3.5 rounded-full transition-all duration-200 shadow-md shadow-[#c9a227]/20 hover:shadow-xl hover:shadow-[#c9a227]/40 hover:-translate-y-0.5 hover:scale-105"
           >
             <Phone size={16} className="group-hover:rotate-12 transition-transform duration-200" />
-            Call +92 302 0438715
+            Call {SITE.phoneDisplay}
           </a>
           <Link
             href="/#contact"

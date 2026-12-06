@@ -65,3 +65,17 @@ body {
 .animate-float {
   animation: float-up 3.5s ease-in-out infinite;
 }
+
+@keyframes hero-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ping,
+  .animate-float,
+  .animate-pulse-slow,
+  .animate-shimmer {
+    animation: none;
+  }
+}
