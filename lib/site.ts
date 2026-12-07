@@ -3,7 +3,8 @@
 export const SITE = {
   name: "Goldviz Travels & Tours",
   shortName: "GTT",
-  url: "https://www.goldviztravels.com",
+  // Must match the domain the host serves (www redirects to this one).
+  url: "https://goldviztravels.com",
   tagline: "Where Comfort Meets True Care.",
   phone: "+92-302-0438715",
   phoneDisplay: "+92 302 0438715",

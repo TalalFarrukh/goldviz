@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     template: "%s | Goldviz Travels & Tours",
   },
   description:
-    "TAAP registered, LCCI affiliated travel agency in Pakistan. Umrah packages, tailor-made honeymoons and holidays to Thailand, Turkey, the Maldives, Indonesia, Malaysia, Azerbaijan, Sri Lanka, Uzbekistan and China, plus visa consultancy, air tickets, hotel bookings and travel insurance. Authorized agent for FlyJinnah.",
+    "TAAP registered travel agency in Lahore for Umrah packages, honeymoons and holidays from Pakistan, plus visa consultancy, air tickets, hotel bookings and travel insurance.",
   keywords: [
     "Umrah packages Pakistan",
     "honeymoon packages from Pakistan",
@@ -90,21 +90,17 @@ export const metadata: Metadata = {
     apple: "/favicon.ico",
   },
 
+  // Only site-wide Open Graph fields here. Page-specific title, description and
+  // URL must not be set at this level, or every page would share the homepage's
+  // preview; social sites fall back to each page's own <title> and description.
   openGraph: {
     type: "website",
     locale: "en_PK",
-    url: SITE.url,
     siteName: SITE.name,
-    title: "Goldviz Travels & Tours | Umrah, Honeymoon & Holidays",
-    description:
-      "Umrah packages, honeymoon escapes, holiday tours and visa consultancy — planned end to end by a TAAP registered agency. Where Comfort Meets True Care.",
   },
 
   twitter: {
     card: "summary_large_image",
-    title: "Goldviz Travels & Tours | Umrah, Honeymoon & Holidays",
-    description:
-      "Umrah, honeymoon and holiday packages, visa consultancy and tickets — TAAP registered, authorized FlyJinnah agent.",
   },
 };
 

@@ -188,7 +188,7 @@ export default function Footer() {
             © {new Date().getFullYear()} Goldviz Travels & Tours · All Rights Reserved
           </p>
           <p className="font-[family-name:var(--font-body)] text-white/20 text-xs">
-            www.goldviztravels.com
+            goldviztravels.com
           </p>
         </div>
       </div>

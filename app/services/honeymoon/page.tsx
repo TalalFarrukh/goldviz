@@ -22,11 +22,6 @@ export const metadata: Metadata = {
   description:
     "Tailor-made honeymoon packages from Pakistan to the Maldives, Turkey, Thailand, Indonesia, Malaysia, Azerbaijan and Sri Lanka. Private transfers, visa guidance for both of you, and land packages with flights quoted at booking.",
   alternates: { canonical: "/services/honeymoon" },
-  openGraph: {
-    title: "Honeymoon Packages from Pakistan | Goldviz Travels & Tours",
-    description: "Tailor-made honeymoons, planned around your wedding dates.",
-    url: "/services/honeymoon",
-  },
 };
 
 // Honeymoon gallery (H2 still + M1, M3, M4). M2 is skipped here because the header (S2) is also a floating breakfast.
