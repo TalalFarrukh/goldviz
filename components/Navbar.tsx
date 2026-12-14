@@ -27,7 +27,8 @@ type NavItem = {
   children?: NavChild[];
 };
 
-// Products first: each is a top-level door so no audience feels secondary.
+// Order: the three products (each its own door), then ready-to-book Packages
+// across them, then the single services.
 const NAV: NavItem[] = [
   { label: "Umrah", href: "/services/umrah" },
   { label: "Honeymoon", href: "/services/honeymoon" },
@@ -40,12 +41,11 @@ const NAV: NavItem[] = [
         href: `/services/holiday-tours/${t.slug}`,
         hint: t.priceFrom ? `from ${formatPKR(t.priceFrom)}` : undefined,
       })),
-      ...(PUBLISHED_PACKAGES.length > 0
-        ? [{ label: "Packages with flights", href: "/packages" }]
-        : []),
       { label: "All destinations", href: "/services/holiday-tours", footer: true, icon: ArrowRight },
     ],
   },
+  // Ready-to-book packages across all three (shown once any are published).
+  ...(PUBLISHED_PACKAGES.length > 0 ? [{ label: "Packages", href: "/packages" }] : []),
   {
     label: "Flights & Hotels",
     children: [
@@ -123,7 +123,7 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop links */}
-          <ul className="hidden lg:flex flex-1 items-center justify-center gap-6 xl:gap-8">
+          <ul className="hidden lg:flex flex-1 items-center justify-center gap-4 xl:gap-8">
             {NAV.map((item) => {
               const active = isActive(item);
               const cls = `${linkBase} ${

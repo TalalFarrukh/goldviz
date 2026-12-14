@@ -51,9 +51,9 @@ export function absoluteUrl(path = "/") {
 export const LAND_PRICE_NOTE =
   "Starting prices are per person on twin sharing and cover hotels, transfers, tours and, for most destinations, the visa. Flights are quoted separately, and every trip can be tailored.";
 
-// Shown on every package that includes flights.
-export const FLIGHT_PACKAGE_DISCLAIMER =
-  "Price per person on twin sharing, including return economy flights. All packages are subject to availability. The final price is confirmed at the time of booking based on your departure city and travel dates.";
+// Shown on every ready-to-book package.
+export const PACKAGE_DISCLAIMER =
+  "Prices are per person as shown and include return air tickets. All packages are subject to availability, and the final price is confirmed at booking based on your departure city and travel dates.";
 
 export function formatPKR(amount: number) {
   return `PKR ${amount.toLocaleString("en-PK")}`;

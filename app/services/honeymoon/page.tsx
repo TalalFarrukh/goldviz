@@ -9,6 +9,8 @@ import MediaFrame from "@/components/MediaFrame";
 import Faq from "@/components/Faq";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/Motion";
 import { HONEYMOON_TOURS } from "@/data/tours";
+import PackageGrid from "@/components/PackageGrid";
+import { packagesIn } from "@/data/packages";
 import {
   HONEYMOON_CUSTOMISE,
   HONEYMOON_PROMISES,
@@ -20,7 +22,7 @@ import { ICONS } from "@/lib/icons";
 export const metadata: Metadata = {
   title: "Honeymoon Packages from Pakistan: Maldives, Turkey, Thailand & More",
   description:
-    "Tailor-made honeymoon packages from Pakistan to the Maldives, Turkey, Thailand, Indonesia, Malaysia, Azerbaijan and Sri Lanka. Private transfers, visa guidance for both of you, and land packages with flights quoted at booking.",
+    "Honeymoon packages from Pakistan with return air tickets to the Maldives, Thailand and Azerbaijan, plus tailor-made honeymoons to Turkey, Indonesia, Malaysia and Sri Lanka. Hotels, private transfers and tours included.",
   alternates: { canonical: "/services/honeymoon" },
 };
 
@@ -47,19 +49,28 @@ export default function HoneymoonPage() {
           image="/media/honeymoon/header.webp"
         />
 
+        <PackageGrid
+          packages={packagesIn("honeymoon")}
+          eyebrow="Ready-to-Book Honeymoons"
+          title="Honeymoon Packages"
+          subtitle="Flights, hotels, transfers and tours in one price for the two of you. Pick one and we'll confirm it for your dates."
+          align="center"
+        />
+
         {/* Destinations */}
         <section className="py-20 lg:py-24 bg-[#faf7f0]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <Reveal className="text-center mb-12">
               <p className="text-[#c26a6a] font-[family-name:var(--font-body)] font-bold uppercase tracking-widest text-xs mb-3">
-                Honeymoon Destinations
+                Tailor-Made Honeymoons
               </p>
               <h2 className="font-[family-name:var(--font-heading)] text-3xl sm:text-4xl lg:text-5xl font-bold text-[#1a1a2e] mb-4">
                 Where Will Your Story Begin?
               </h2>
               <p className="font-[family-name:var(--font-body)] text-[#7a7a7a] text-base sm:text-lg max-w-2xl mx-auto">
-                Seven places couples from Pakistan love. Every honeymoon is
-                tailored to your dates, budget and the trip you have in mind.
+                Seven places couples from Pakistan love. Want something
+                different? We&apos;ll tailor your honeymoon to your dates, budget
+                and the trip you have in mind.
               </p>
             </Reveal>
 

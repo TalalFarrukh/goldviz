@@ -1,5 +1,6 @@
 import { SITE, absoluteUrl } from "@/lib/site";
 import type { Tour } from "@/data/tours";
+import type { TravelPackage } from "@/data/packages";
 
 // schema.org TravelAgency markup for the homepage.
 export function travelAgencySchema() {
@@ -87,6 +88,32 @@ export function destinationSchema(tour: Tour) {
       availability: "https://schema.org/InStock",
       url,
       description: "Starting land price per person on twin sharing. Flights quoted separately.",
+      seller: { "@id": `${SITE.url}/#organization` },
+    },
+  };
+}
+
+// schema.org markup for a ready-to-book package page.
+export function packageSchema(pkg: TravelPackage) {
+  const url = absoluteUrl(`/packages/${pkg.slug}`);
+  return {
+    "@context": "https://schema.org",
+    "@type": ["Product", "TouristTrip"],
+    name: `${pkg.title} Package from Pakistan`,
+    description: pkg.summary,
+    image: absoluteUrl(pkg.image.src),
+    url,
+    brand: { "@type": "Brand", name: SITE.name },
+    touristType: pkg.category === "honeymoon" ? ["Couples", "Honeymooners"] : pkg.category === "umrah" ? ["Pilgrims", "Families"] : ["Families", "Couples"],
+    provider: { "@id": `${SITE.url}/#organization` },
+    additionalProperty: { "@type": "PropertyValue", name: "Duration", value: `${pkg.days} days / ${pkg.nights} nights` },
+    offers: {
+      "@type": "Offer",
+      price: pkg.pricePerPerson,
+      priceCurrency: "PKR",
+      availability: "https://schema.org/InStock",
+      url,
+      description: `Price per person, ${pkg.priceBasis}${pkg.includesFlights ? ", including return air tickets" : ""}. Subject to availability.`,
       seller: { "@id": `${SITE.url}/#organization` },
     },
   };

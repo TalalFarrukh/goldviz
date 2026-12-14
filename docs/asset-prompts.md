@@ -146,6 +146,37 @@ I'll put the logo and page titles on top of this in code, so every page gets its
 
 These reuse the 9:16 hero clips above. Once the site is live I'll write a separate set of 3–5 second ad hooks for Meta reels (Honeymoon season, Ramadan Umrah, Visa appointments).
 
+## 8. Fixed package images — Nano Banana, 16:9 (+ optional 1:1)
+
+One image per ready-to-book package. The **16:9** image is used full width behind the package page header (text sits on the left on desktop, so keep the subject **centre or right**) and is cropped to 16:10 for the package cards. It must show **what the package actually includes** (hotel type, view, activity), because it doubles as the Google Ads landing page: a water-villa photo on a beachfront-hotel package is a mismatch.
+
+**Optional 1:1:** generate the same prompt at 1:1 if you want square image assets for Google Ads / Meta. I can crop the 1.91:1 ad size from the 16:9 myself.
+
+| ID | Package | Prompt |
+|---|---|---|
+| P1 | Azerbaijan Honeymoon (Old City hotel, private full-day tour of old & modern Baku) | A South Asian couple seen from behind, walking hand in hand through a narrow cobbled lane of Baku's walled Old City at dusk, honey-coloured sandstone walls, carved wooden balconies, warm lanterns glowing, the three curved glass Flame Towers softly lit on the skyline in the far distance above the rooftops. She wears a modest long camel coat and a silk headscarf, he wears a dark overcoat. Romantic, quiet, intimate. [Style Block] |
+| P2 | Thailand Honeymoon (4-star pool-view rooms in Pattaya & Bangkok, Coral Island speedboat trip) | A South Asian couple seen from behind on the balcony of a 4-star hotel room, leaning on the railing and looking down at a large turquoise resort swimming pool lined with palm trees and sun loungers, the sea and a tropical island on the horizon at sunset. She wears a modest flowing pastel maxi dress and a light dupatta over her hair, he wears a linen shirt. Warm, relaxed, honeymoon mood. [Style Block] |
+| P2-alt | Thailand Honeymoon (Coral Island) | A white speedboat arriving at a white sand beach on a small tropical island near Pattaya, clear turquoise shallow water, green hills, a South Asian couple seen from behind wading ashore hand in hand, she in a modest flowing maxi dress and headscarf. Bright, joyful, mid-morning light. [Style Block] |
+| P3 | Maldives Honeymoon (beachfront 3-star hotel, pool view, snorkel/dolphin/sandbank trip) | A small, stylish beachfront boutique hotel on a local Maldivian island: a turquoise swimming pool with white sun loungers and leaning palm trees in the foreground, white sand beach and a calm turquoise lagoon just beyond, a South Asian couple seen from behind walking along the pool edge at sunset, she in a modest flowing white maxi dress and headscarf. Low-rise hotel only: no overwater villas, no stilted bungalows. [Style Block] |
+| P3-alt | Maldives Honeymoon (sandbank trip) | Aerial drone view of a tiny white sandbank in the middle of a vivid turquoise lagoon, a small white excursion boat moored beside it, a couple seen from above standing on the sand holding hands, she in a modest flowing maxi dress, gentle late-morning light. [Style Block] |
+
+### S8 — Packages page header (16:9)
+
+The banner at the top of `/packages`, which lists every ready-to-book package (honeymoon, holidays and, soon, Umrah). Title text sits on the **left**, so keep the subject in the **right half** and the left third calm and dark.
+
+| ID | Prompt |
+|---|---|
+| S8 | View from inside a plane at golden hour: on the right side of the frame, a passenger's hands (a woman's hand with a few gold bangles and a modest sleeve) resting on the tray table, holding two passports with boarding passes tucked inside, the oval window beside them showing the wing above a sea of glowing clouds and the setting sun. The left side of the frame falls softly into the dim cabin. Anticipation, "everything's arranged". [Style Block] |
+| S8-alt | A neatly packed open hard-shell suitcase on a crisp white hotel bed, positioned on the right side of the frame: folded modest clothes, a silk scarf, two passports with boarding passes, sunglasses and a small camera, soft window light from the right, the left side of the frame an out-of-focus warm hotel room. Calm, organised, ready to go. [Style Block] |
+
+> Generate the main prompt first. The `-alt` versions are fallbacks if the main one doesn't come out convincing, or extra images if you later want a small gallery on the package page.
+
+> ⚠️ The Flame Towers in P1 are often subtly wrong in AI images. If they look off, regenerate with "the Flame Towers" removed; the Old City lane alone is enough.
+
+**Naming:** `P1.png`, `P2.png` (or `P2-alt.png`), `P3.png`, `S8.png`, plus `P1-1x1.png` etc. for squares. Drop them in `public/` like last time and I'll convert, crop and wire them in.
+
+**Umrah packages:** prompts will follow once the packages are in. The holy-site rule above still applies (no AI Kaaba or Haram).
+
 ---
 
 ## Checklist
@@ -157,3 +188,5 @@ These reuse the 9:16 hero clips above. Once the site is live I'll write a separa
 - [ ] U1–U4 Umrah supporting
 - [ ] O1 share background
 - [ ] Real Haram / Nabawi photos (yours or stock)
+- [ ] P1–P3 fixed package images, 16:9 (+ 1:1 optional)
+- [ ] S8 Packages page header

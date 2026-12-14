@@ -3,7 +3,8 @@ import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import Services from "@/components/Services";
 import PopularPackages from "@/components/PopularPackages";
-import FlightPackages from "@/components/FlightPackages";
+import PackageGrid from "@/components/PackageGrid";
+import { FEATURED_PACKAGES } from "@/data/packages";
 import UmrahSpotlight from "@/components/UmrahSpotlight";
 import HoneymoonSpotlight from "@/components/HoneymoonSpotlight";
 import WhyUs from "@/components/WhyUs";
@@ -26,7 +27,13 @@ export default function Home() {
       <main>
         <Hero />
         <Services />
-        <FlightPackages tone="white" />
+        <PackageGrid
+          packages={FEATURED_PACKAGES}
+          eyebrow="Ready to Book"
+          title="Featured Packages"
+          subtitle="Flights, hotels, transfers and tours in one price."
+          allLink={{ href: "/packages", label: "See all packages" }}
+        />
         <PopularPackages />
         <UmrahSpotlight showPageLink />
         <HoneymoonSpotlight />

@@ -27,7 +27,7 @@ export const HONEYMOON_STEPS = [
 export const HONEYMOON_FAQS = [
   {
     q: "Do your honeymoon package prices include flights?",
-    a: "Our honeymoon packages are tailor-made, so we price each one around your plan. The package usually covers hotels, transfers, tours and, for most destinations, the visas. Flights are added at the fare available when you book. We also sometimes have ready-made packages with flights included.",
+    a: "Our ready-to-book honeymoon packages include return air tickets, and the price per person is shown on each package. Tailor-made honeymoons are priced around your plan, with flights added at the fare available when you book.",
   },
   {
     q: "How far in advance should we book our honeymoon?",

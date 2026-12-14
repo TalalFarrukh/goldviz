@@ -40,8 +40,11 @@ export default function ServiceHero({
 }: ServiceHeroProps) {
   const split = image && imageLayout === "right";
 
+  // Same height on every page (the tallest title's height at each screen size), so
+  // headers don't jump between pages. min-height, so a longer title can still grow.
+  // Content is centred vertically in the extra space.
   return (
-    <section className="relative bg-gradient-to-br from-[#1a1a2e] via-[#1a1a2e] to-[#0d2016] pt-32 lg:pt-40 pb-20 lg:pb-24 overflow-hidden">
+    <section className="relative flex flex-col justify-center min-h-[540px] sm:min-h-[480px] lg:min-h-[632px] bg-gradient-to-br from-[#1a1a2e] via-[#1a1a2e] to-[#0d2016] pt-32 lg:pt-40 pb-20 lg:pb-24 overflow-hidden">
       {image && !split && (
         <>
           <Image src={image} alt="" fill priority sizes="100vw" className={`object-cover ${imagePosition}`} />
@@ -72,7 +75,7 @@ export default function ServiceHero({
         />
       </div>
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className={split ? "lg:max-w-[46%]" : undefined}>
         {breadcrumbs && breadcrumbs.length > 0 && (
           <motion.nav

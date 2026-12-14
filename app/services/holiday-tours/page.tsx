@@ -6,9 +6,11 @@ import ServiceCTA from "@/components/ServiceCTA";
 import ScrollToTopButton from "@/components/ScrollToTopButton";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/Motion";
 import { TOURS } from "@/data/tours";
-import { PUBLISHED_PACKAGES } from "@/data/packages";
+import { packagesIn } from "@/data/packages";
+
+const HOLIDAY_PACKAGES = packagesIn("holiday");
 import TourCard from "@/components/TourCard";
-import FlightPackages from "@/components/FlightPackages";
+import PackageGrid from "@/components/PackageGrid";
 import { LAND_PRICE_NOTE, formatPKR } from "@/lib/site";
 
 const LOWEST_PRICE = Math.min(...TOURS.flatMap((t) => (t.priceFrom ? [t.priceFrom] : [])));
@@ -16,7 +18,7 @@ const LOWEST_PRICE = Math.min(...TOURS.flatMap((t) => (t.priceFrom ? [t.priceFro
 export const metadata: Metadata = {
   title: "Holiday Destinations & Tour Packages from Pakistan",
   description:
-    `Tailor-made holidays from Pakistan to Thailand, Turkey, the Maldives, Indonesia, Malaysia, Azerbaijan, Sri Lanka, Uzbekistan and China. Land packages from ${formatPKR(LOWEST_PRICE)} per person, most with the visa included.${PUBLISHED_PACKAGES.length ? " Ready-to-book packages with flights too." : ""}`,
+    `Tailor-made holidays from Pakistan to Thailand, Turkey, the Maldives, Indonesia, Malaysia, Azerbaijan, Sri Lanka, Uzbekistan and China. Land packages from ${formatPKR(LOWEST_PRICE)} per person, most with the visa included.${HOLIDAY_PACKAGES.length ? " Ready-to-book packages with flights too." : ""}`,
   alternates: { canonical: "/services/holiday-tours" },
 };
 
@@ -37,7 +39,13 @@ export default function HolidayToursPage() {
           ]}
         />
 
-        <FlightPackages />
+        <PackageGrid
+          packages={HOLIDAY_PACKAGES}
+          tone="cream"
+          title="Packages with Flights"
+          subtitle="Ready-to-book packages with return air tickets, hotels, transfers and tours."
+          allLink={{ href: "/packages", label: "See all packages" }}
+        />
 
         <section className="py-20 lg:py-24 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

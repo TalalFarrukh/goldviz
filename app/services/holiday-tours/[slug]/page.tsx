@@ -10,11 +10,11 @@ import ServiceCTA from "@/components/ServiceCTA";
 import PriceTag from "@/components/PriceTag";
 import ScrollToTopButton from "@/components/ScrollToTopButton";
 import IncludedLists from "@/components/IncludedLists";
-import FlightPackageCard from "@/components/FlightPackageCard";
+import PackageCard from "@/components/PackageCard";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/Motion";
 import { TOURS, findTour, visaBadge, type VisaStatus } from "@/data/tours";
-import { packagesFor } from "@/data/packages";
-import { FLIGHT_PACKAGE_DISCLAIMER, formatPKR, whatsappLink } from "@/lib/site";
+import { holidayPackagesFor } from "@/data/packages";
+import { PACKAGE_DISCLAIMER, formatPKR, whatsappLink } from "@/lib/site";
 import { JsonLd, destinationSchema } from "@/lib/schema";
 
 const VISA_LABEL: Record<VisaStatus, string> = {
@@ -47,7 +47,7 @@ export default async function DestinationPage({ params }: { params: Promise<{ sl
   const tour = findTour(slug);
   if (!tour) notFound();
 
-  const flightPackages = packagesFor(tour.slug);
+  const flightPackages = holidayPackagesFor(tour.slug);
   const cheapestFlightPackage = flightPackages
     .filter((p) => p.pricePerPerson)
     .sort((a, b) => a.pricePerPerson! - b.pricePerPerson!)[0];
@@ -244,15 +244,15 @@ export default async function DestinationPage({ params }: { params: Promise<{ sl
                   Ready to Book
                 </p>
                 <h2 className="font-[family-name:var(--font-heading)] text-3xl sm:text-4xl font-bold text-[#1a1a2e]">
-                  {tour.destination} Packages with Flights
+                  Ready-to-Book {tour.destination} Packages
                 </h2>
               </Reveal>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {flightPackages.map((pkg) => (
-                  <FlightPackageCard key={pkg.slug} pkg={pkg} />
+                  <PackageCard key={pkg.slug} pkg={pkg} />
                 ))}
               </div>
-              <p className="font-[family-name:var(--font-body)] text-[#7a7a7a] text-xs mt-6 max-w-3xl">{FLIGHT_PACKAGE_DISCLAIMER}</p>
+              <p className="font-[family-name:var(--font-body)] text-[#7a7a7a] text-xs mt-6 max-w-3xl">{PACKAGE_DISCLAIMER}</p>
             </div>
           </section>
         )}

@@ -45,6 +45,7 @@ import {
   Pill,
   Luggage,
   CreditCard,
+  Car,
   type LucideIcon,
 } from "lucide-react";
 
@@ -96,4 +97,5 @@ export const ICONS: Record<string, LucideIcon> = {
   Pill,
   Luggage,
   CreditCard,
+  Car,
 };

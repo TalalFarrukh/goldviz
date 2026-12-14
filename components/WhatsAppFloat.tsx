@@ -43,6 +43,9 @@ export default function WhatsAppFloat() {
     return () => window.removeEventListener("scroll", onScroll);
   }, [isHome]);
 
+  // Package pages have their own booking bar and price card.
+  if (/^\/packages\/[^/]+/.test(pathname)) return null;
+
   const hidden = isHome && !pastHero;
 
   return (
