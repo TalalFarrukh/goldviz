@@ -31,7 +31,6 @@ yarn-error.log*
 .pnpm-debug.log*
 
 # env files (can opt-in for committing if needed)
-.env*
 
 # vercel
 .vercel
@@ -45,3 +44,4 @@ next-env.d.ts
 GTT_Landing_Page_Plan.md
 # raw generated assets (optimised copies live in public/)
 /assets-raw/
+config.bat

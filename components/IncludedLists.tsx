@@ -11,7 +11,7 @@ export default function IncludedLists({
   includedTitle?: string;
 }) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div className={`grid grid-cols-1 gap-6 ${exclusions.length > 0 ? "md:grid-cols-2" : "max-w-2xl mx-auto"}`}>
       <Reveal x={-20} y={0} className="bg-[#6b9e2b]/5 rounded-3xl p-8 border border-[#6b9e2b]/20">
         <h3 className="flex items-center gap-3 font-[family-name:var(--font-heading)] font-bold text-[#1a1a2e] text-xl mb-5">
           <CheckCircle2 size={22} className="text-[#6b9e2b]" strokeWidth={2} />
@@ -26,6 +26,7 @@ export default function IncludedLists({
           ))}
         </ul>
       </Reveal>
+      {exclusions.length > 0 && (
       <Reveal x={20} y={0} delay={0.1} className="bg-[#faf7f0] rounded-3xl p-8 border border-[#e8e0d0]">
         <h3 className="flex items-center gap-3 font-[family-name:var(--font-heading)] font-bold text-[#1a1a2e] text-xl mb-5">
           <XCircle size={22} className="text-[#7a7a7a]" strokeWidth={2} />
@@ -40,6 +41,7 @@ export default function IncludedLists({
           ))}
         </ul>
       </Reveal>
+      )}
     </div>
   );
 }

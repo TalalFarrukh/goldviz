@@ -55,6 +55,13 @@ export const LAND_PRICE_NOTE =
 export const PACKAGE_DISCLAIMER =
   "Prices are per person as shown and include return air tickets. All packages are subject to availability, and the final price is confirmed at booking based on your departure city and travel dates.";
 
+export const UMRAH_PACKAGE_DISCLAIMER =
+  "Umrah prices are per person in PKR for the departure city and dates shown, and include return air tickets, Umrah visa, hotels and transport. Seats are limited and subject to availability.";
+
+/** Disclaimer for a mix of Umrah and other packages. */
+export const MIXED_PACKAGE_DISCLAIMER =
+  "Prices are per person as shown and include return air tickets. All packages are subject to availability. Umrah packages are for the departure city and dates shown; for other packages, the final price is confirmed at booking based on your departure city and travel dates.";
+
 export function formatPKR(amount: number) {
   return `PKR ${amount.toLocaleString("en-PK")}`;
 }

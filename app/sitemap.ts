@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { TOURS } from "@/data/tours";
-import { PUBLISHED_PACKAGES } from "@/data/packages";
+import { livePackages } from "@/data/packages";
 import { SITE } from "@/lib/site";
 
 type Entry = MetadataRoute.Sitemap[number];
@@ -16,7 +16,10 @@ const route = (
   priority,
 });
 
+export const revalidate = 3600;
+
 export default function sitemap(): MetadataRoute.Sitemap {
+  const packages = livePackages();
   return [
     route("", 1, "weekly"),
     route("/services/umrah", 0.9),
@@ -27,8 +30,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     route("/services/hotels", 0.8),
     route("/services/travel-insurance", 0.8),
     ...TOURS.map((tour) => route(`/services/holiday-tours/${tour.slug}`, 0.8)),
-    ...(PUBLISHED_PACKAGES.length > 0
-      ? [route("/packages", 0.9, "weekly"), ...PUBLISHED_PACKAGES.map((p) => route(`/packages/${p.slug}`, 0.8, "weekly"))]
+    ...(packages.length > 0
+      ? [route("/packages", 0.9, "weekly"), ...packages.map((p) => route(`/packages/${p.slug}`, 0.8, "weekly"))]
       : []),
   ];
 }

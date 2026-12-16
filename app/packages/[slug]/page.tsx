@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { ChevronRight, Heart, Plane, Stamp, Info, Phone, ArrowRight, CalendarDays } from "lucide-react";
+import { ChevronRight, Heart, Plane, Stamp, Info, Phone, ArrowRight, ArrowDown, CalendarDays, Moon } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -11,6 +11,7 @@ import IncludedLists from "@/components/IncludedLists";
 import QuickIncludes from "@/components/QuickIncludes";
 import StepList from "@/components/StepList";
 import PackageGrid from "@/components/PackageGrid";
+import UmrahRates from "@/components/UmrahRates";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/Motion";
 import {
   PUBLISHED_PACKAGES,
@@ -19,17 +20,20 @@ import {
   findPackage,
   relatedPackages,
   packageWhatsAppText,
+  upcomingDepartures,
   type TravelPackage,
 } from "@/data/packages";
 import { ICONS } from "@/lib/icons";
 import { JsonLd, packageSchema } from "@/lib/schema";
-import { PACKAGE_DISCLAIMER, SITE, formatPKR, whatsappLink } from "@/lib/site";
+import { PACKAGE_DISCLAIMER, UMRAH_PACKAGE_DISCLAIMER, SITE, formatPKR, whatsappLink } from "@/lib/site";
 
 // A package page is a Google Ads landing page: price and the WhatsApp button
 // are above the fold on every screen size, and a sticky bar keeps them in
 // reach on phones. Keep the price identical to the ad and the creative.
 
 export const dynamicParams = false;
+// Re-rendered hourly so departed Umrah groups drop off.
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   return PUBLISHED_PACKAGES.map((p) => ({ slug: p.slug }));
@@ -40,6 +44,17 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const pkg = findPackage(slug);
   if (!pkg) return { title: "Package Not Found" };
   const price = formatPKR(pkg.pricePerPerson!);
+  if (pkg.umrah) {
+    const departed = upcomingDepartures(pkg).length === 0;
+    return {
+      title: `${pkg.title} Package from ${pkg.umrah.departureCity}: ${pkg.days} Days, from ${price}`,
+      description: `${pkg.days}-day Umrah package from ${pkg.umrah.departureCity}, from ${price} per person. ${pkg.umrah.stays
+        .map((s) => `${s.nights} nights ${s.city}`)
+        .join(", ")}, direct ${pkg.umrah.airline} flights, Umrah visa, hotels and transport. Book on WhatsApp.`,
+      alternates: { canonical: `/packages/${pkg.slug}` },
+      ...(departed && { robots: { index: false } }),
+    };
+  }
   return {
     title: `${pkg.title} Package from Pakistan: ${pkg.days} Days, ${price}`,
     description: `${pkg.days} days / ${pkg.nights} nights from ${price} per person (${pkg.priceBasis})${
@@ -48,6 +63,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     alternates: { canonical: `/packages/${pkg.slug}` },
   };
 }
+
+const UMRAH_BOOKING_STEPS = [
+  { title: "Pick your date and room", text: "Choose a departure, then tap the price for your hotels and room type. WhatsApp opens with your choice filled in." },
+  { title: "Confirm your seats", text: "Send us passport copies for everyone travelling. We confirm your seats and the booking." },
+  { title: "We handle the rest", text: "Umrah visa, flights, hotels and transport are arranged. You get every document on WhatsApp." },
+];
 
 const BOOKING_STEPS = [
   { title: "Message us", text: "Tap the WhatsApp button and tell us your departure city, travel month and number of travellers." },
@@ -60,7 +81,7 @@ function PriceCard({ pkg, enquiry }: { pkg: TravelPackage; enquiry: string }) {
   return (
     <div className="bg-[#1a1a2e]/90 backdrop-blur-md rounded-3xl p-6 sm:p-7 border border-[#c9a227]/40 shadow-2xl">
       <p className="font-[family-name:var(--font-body)] text-[#e8c84a] text-[11px] font-bold uppercase tracking-widest mb-1">
-        Price per person
+        {pkg.priceFrom ? "Price per person from" : "Price per person"}
       </p>
       <p className="font-[family-name:var(--font-heading)] text-4xl sm:text-5xl font-bold text-white leading-none">
         {formatPKR(price)}
@@ -94,9 +115,17 @@ function PriceCard({ pkg, enquiry }: { pkg: TravelPackage; enquiry: string }) {
       >
         <Phone size={16} /> Call {SITE.phoneDisplay}
       </a>
+      {pkg.umrah && (
+        <a
+          href="#rates"
+          className="mt-4 flex items-center justify-center gap-1.5 text-[#e8c84a] hover:text-white font-[family-name:var(--font-body)] font-bold text-sm transition-colors"
+        >
+          See dates and hotel rates <ArrowDown size={15} />
+        </a>
+      )}
       <p className="mt-5 flex items-start gap-2 font-[family-name:var(--font-body)] text-white/50 text-[11px] leading-relaxed">
         <Info size={13} className="shrink-0 mt-0.5" />
-        {PACKAGE_DISCLAIMER}
+        {pkg.umrah ? UMRAH_PACKAGE_DISCLAIMER : PACKAGE_DISCLAIMER}
       </p>
     </div>
   );
@@ -111,6 +140,9 @@ export default async function PackagePage({ params }: { params: Promise<{ slug: 
   const categoryLabel = CATEGORY_LABELS[pkg.category];
   const tailorMadeHref = pkg.destinationSlug ? `/services/holiday-tours/${pkg.destinationSlug}` : CATEGORY_PAGES[pkg.category];
   const related = relatedPackages(pkg);
+  const umrah = pkg.umrah;
+  const departures = upcomingDepartures(pkg);
+  const departed = Boolean(umrah) && departures.length === 0;
 
   return (
     <>
@@ -137,6 +169,7 @@ export default async function PackagePage({ params }: { params: Promise<{ slug: 
               <div className="flex flex-wrap gap-2 mb-5">
                 <span className="inline-flex items-center gap-1.5 bg-white/10 backdrop-blur-sm border border-white/20 text-white text-[11px] font-[family-name:var(--font-body)] font-bold uppercase tracking-widest px-3 py-1.5 rounded-full">
                   {pkg.category === "honeymoon" && <Heart size={12} className="text-[#f2a5a5]" fill="#f2a5a5" />}
+                  {pkg.category === "umrah" && <Moon size={12} className="text-[#e8c84a]" fill="#e8c84a" />}
                   {categoryLabel} package
                 </span>
                 {pkg.includesFlights && (
@@ -157,6 +190,28 @@ export default async function PackagePage({ params }: { params: Promise<{ slug: 
               <p className="flex items-center gap-2 font-[family-name:var(--font-body)] text-[#e8c84a] text-sm sm:text-base font-bold uppercase tracking-[0.2em] mb-5">
                 <CalendarDays size={18} /> {pkg.days} days · {pkg.nights} nights
               </p>
+              {umrah && (
+                <div className="mb-5 space-y-3">
+                  <ol className="flex flex-wrap items-center gap-2" aria-label="Nights in each city">
+                    {umrah.stays.map((st, i) => (
+                      <li key={i} className="flex items-center gap-2">
+                        {i > 0 && <span className="text-[#e8c84a] font-bold" aria-hidden>{umrah.staysInOrder ? "→" : "+"}</span>}
+                        <span className="border border-[#c9a227]/70 text-white rounded-full px-3.5 py-1.5 font-[family-name:var(--font-body)] text-sm">
+                          <strong className="text-[#e8c84a]">{st.nights} nights</strong> {st.city}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-[family-name:var(--font-body)] text-white text-sm">
+                    <Plane size={15} className="text-[#e8c84a]" />
+                    <span className="font-bold">{umrah.route.join(" – ")}</span>
+                    <span className="text-white/60">
+                      {umrah.airline}
+                      {umrah.directFlights && " · Direct flights"}
+                    </span>
+                  </p>
+                </div>
+              )}
               <p className="font-[family-name:var(--font-body)] text-white/80 text-base sm:text-lg leading-relaxed max-w-xl">
                 {pkg.summary}
               </p>
@@ -168,7 +223,23 @@ export default async function PackagePage({ params }: { params: Promise<{ slug: 
           </div>
         </section>
 
+        {umrah &&
+          (departed ? (
+            <section id="rates" className="py-16 bg-[#faf7f0]">
+              <div className="max-w-3xl mx-auto px-4 text-center font-[family-name:var(--font-body)]">
+                <h2 className="font-[family-name:var(--font-heading)] text-3xl font-bold text-[#1a1a2e] mb-3">These Groups Have Departed</h2>
+                <p className="text-[#7a7a7a] mb-6">Every departure for this package has now left. See our current Umrah packages, or ask us for the next group.</p>
+                <Link href="/services/umrah#packages" className="inline-flex items-center gap-2 bg-[#1a1a2e] text-white font-bold text-sm px-6 py-3 rounded-full">
+                  Current Umrah packages <ArrowRight size={15} />
+                </Link>
+              </div>
+            </section>
+          ) : (
+            <UmrahRates pkg={pkg} departures={departures} />
+          ))}
+
         {/* At a glance */}
+        {pkg.features.length > 0 && (
         <section className="py-16 lg:py-20 bg-[#faf7f0]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <Reveal className="text-center mb-10">
@@ -201,27 +272,30 @@ export default async function PackagePage({ params }: { params: Promise<{ slug: 
             </StaggerGroup>
           </div>
         </section>
+        )}
 
         {/* Included / not included */}
         <section className="py-16 lg:py-20 bg-white">
           <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <IncludedLists inclusions={pkg.inclusions} exclusions={pkg.exclusions} includedTitle="Included in This Package" />
             {pkg.visaInvolved && (
-              <p className="mt-4 font-[family-name:var(--font-body)] text-[#7a7a7a] text-xs">
-                Visa approval is decided solely by the embassy or immigration authority.
+              <p className={`mt-4 font-[family-name:var(--font-body)] text-[#7a7a7a] text-xs ${umrah ? "text-center" : ""}`}>
+                {umrah
+                  ? "Umrah visa approval is decided solely by the Saudi authorities."
+                  : "Visa approval is decided solely by the embassy or immigration authority."}
               </p>
             )}
             <p className="mt-8 text-center font-[family-name:var(--font-body)] text-[#7a7a7a] text-sm">
               Want different dates, hotels or nights?{" "}
               <Link href={tailorMadeHref} className="text-[#c9a227] font-bold hover:underline">
-                Plan a tailor-made {pkg.destination} trip
+                {umrah ? "Ask us for a custom Umrah package" : `Plan a tailor-made ${pkg.destination} trip`}
               </Link>
               .
             </p>
           </div>
         </section>
 
-        <StepList title="How Booking Works" steps={BOOKING_STEPS} />
+        <StepList title="How Booking Works" steps={umrah ? UMRAH_BOOKING_STEPS : BOOKING_STEPS} />
 
         <PackageGrid
           packages={related}
@@ -236,7 +310,9 @@ export default async function PackagePage({ params }: { params: Promise<{ slug: 
         <div className="flex items-center justify-between gap-3 px-4 py-3">
           <div className="font-[family-name:var(--font-body)] leading-tight">
             <p className="font-[family-name:var(--font-heading)] text-xl font-bold text-[#1a1a2e]">{formatPKR(pkg.pricePerPerson!)}</p>
-            <p className="text-[11px] text-[#7a7a7a]">per person · {pkg.priceBasis}</p>
+            <p className="text-[11px] text-[#7a7a7a]">
+              {pkg.priceFrom ? "from, " : ""}per person · {pkg.priceBasis}
+            </p>
           </div>
           <a
             href={enquiry}

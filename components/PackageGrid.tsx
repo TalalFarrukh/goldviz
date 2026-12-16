@@ -3,7 +3,13 @@ import { ArrowRight } from "lucide-react";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/Motion";
 import PackageCard from "@/components/PackageCard";
 import type { TravelPackage } from "@/data/packages";
-import { PACKAGE_DISCLAIMER } from "@/lib/site";
+import { PACKAGE_DISCLAIMER, UMRAH_PACKAGE_DISCLAIMER, MIXED_PACKAGE_DISCLAIMER } from "@/lib/site";
+
+function disclaimerFor(packages: TravelPackage[]) {
+  const umrah = packages.filter((p) => p.umrah).length;
+  if (umrah === 0) return PACKAGE_DISCLAIMER;
+  return umrah === packages.length ? UMRAH_PACKAGE_DISCLAIMER : MIXED_PACKAGE_DISCLAIMER;
+}
 
 // A section of package cards. Renders nothing when there are no packages.
 export default function PackageGrid({
@@ -65,7 +71,7 @@ export default function PackageGrid({
         </StaggerGroup>
 
         <p className={`font-[family-name:var(--font-body)] text-[#7a7a7a] text-xs mt-6 ${center ? "text-center max-w-3xl mx-auto" : "max-w-3xl"}`}>
-          {PACKAGE_DISCLAIMER}
+          {disclaimerFor(packages)}
         </p>
         {allLink && center && (
           <div className="mt-8 text-center">

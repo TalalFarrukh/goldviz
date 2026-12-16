@@ -107,14 +107,25 @@ export function packageSchema(pkg: TravelPackage) {
     touristType: pkg.category === "honeymoon" ? ["Couples", "Honeymooners"] : pkg.category === "umrah" ? ["Pilgrims", "Families"] : ["Families", "Couples"],
     provider: { "@id": `${SITE.url}/#organization` },
     additionalProperty: { "@type": "PropertyValue", name: "Duration", value: `${pkg.days} days / ${pkg.nights} nights` },
-    offers: {
-      "@type": "Offer",
-      price: pkg.pricePerPerson,
-      priceCurrency: "PKR",
-      availability: "https://schema.org/InStock",
-      url,
-      description: `Price per person, ${pkg.priceBasis}${pkg.includesFlights ? ", including return air tickets" : ""}. Subject to availability.`,
-      seller: { "@id": `${SITE.url}/#organization` },
-    },
+    offers: pkg.umrah
+      ? {
+          "@type": "AggregateOffer",
+          lowPrice: pkg.pricePerPerson,
+          highPrice: Math.max(...pkg.umrah.options.flatMap((o) => Object.values(o.prices)).filter((n): n is number => n !== null)),
+          priceCurrency: "PKR",
+          availability: "https://schema.org/LimitedAvailability",
+          url,
+          description: `Price per person by hotel option and room type, including return air tickets, Umrah visa, hotels and transport. Departing from ${pkg.umrah.departureCity}.`,
+          seller: { "@id": `${SITE.url}/#organization` },
+        }
+      : {
+          "@type": "Offer",
+          price: pkg.pricePerPerson,
+          priceCurrency: "PKR",
+          availability: "https://schema.org/InStock",
+          url,
+          description: `Price per person, ${pkg.priceBasis}${pkg.includesFlights ? ", including return air tickets" : ""}. Subject to availability.`,
+          seller: { "@id": `${SITE.url}/#organization` },
+        },
   };
 }

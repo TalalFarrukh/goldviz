@@ -6,18 +6,22 @@ import ServiceHero from "@/components/ServiceHero";
 import ServiceCTA from "@/components/ServiceCTA";
 import ScrollToTopButton from "@/components/ScrollToTopButton";
 import PackageGrid from "@/components/PackageGrid";
-import { PUBLISHED_PACKAGES, PACKAGE_CATEGORIES, CATEGORY_LABELS, packagesIn, type PackageCategory } from "@/data/packages";
+import { livePackages, packageCategories, CATEGORY_LABELS, packagesIn, type PackageCategory } from "@/data/packages";
 import { formatPKR } from "@/lib/site";
 
-const LOWEST = Math.min(...PUBLISHED_PACKAGES.map((p) => p.pricePerPerson!));
+// Re-rendered hourly so Umrah groups drop off once they have departed.
+export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "Travel Packages from Pakistan: Honeymoon, Holidays & Umrah",
-  description: `Ready-to-book travel packages from Pakistan with return air tickets, hotels, transfers and tours, from ${formatPKR(
-    LOWEST
-  )} per person. Book on WhatsApp with Goldviz Travels & Tours.`,
-  alternates: { canonical: "/packages" },
-};
+export function generateMetadata(): Metadata {
+  const lowest = Math.min(...livePackages().map((p) => p.pricePerPerson!));
+  return {
+    title: "Travel Packages from Pakistan: Umrah, Honeymoon & Holidays",
+    description: `Ready-to-book Umrah, honeymoon and holiday packages from Pakistan with return air tickets and hotels, from ${formatPKR(
+      lowest
+    )} per person. Book on WhatsApp with Goldviz Travels & Tours.`,
+    alternates: { canonical: "/packages" },
+  };
+}
 
 const SECTION_COPY: Record<PackageCategory, { title: string; subtitle: string }> = {
   honeymoon: {
@@ -30,12 +34,13 @@ const SECTION_COPY: Record<PackageCategory, { title: string; subtitle: string }>
   },
   umrah: {
     title: "Umrah Packages",
-    subtitle: "Umrah packages with visa, hotels near the Haram, transfers and ziyarat.",
+    subtitle: "Group Umrah packages with Umrah visa, return flights, hotels and transport. Pick your hotels and room type.",
   },
 };
 
 export default function PackagesPage() {
-  if (PUBLISHED_PACKAGES.length === 0) notFound();
+  const categories = packageCategories();
+  if (categories.length === 0) notFound();
 
   return (
     <>
@@ -45,16 +50,16 @@ export default function PackagesPage() {
           eyebrow="Ready-to-Book Packages"
           title="Pick a Package,"
           highlight="We Handle the Rest"
-          subtitle="Flights, hotels, transfers and tours in one price. Choose a package and we'll confirm it for your departure city and dates on WhatsApp."
+          subtitle="Flights and hotels in one price. Choose a package and book it with us on WhatsApp."
           image="/media/headers/packages.webp"
           imagePosition="object-[70%_50%] lg:object-center"
           breadcrumbs={[{ label: "Home", href: "/" }, { label: "Packages" }]}
         />
 
-        {PACKAGE_CATEGORIES.length > 1 && (
+        {categories.length > 1 && (
           <nav aria-label="Package types" className="sticky top-16 z-30 bg-white/95 backdrop-blur border-b border-[#e8e0d0]">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex gap-2 py-3 overflow-x-auto">
-              {PACKAGE_CATEGORIES.map((c) => (
+              {categories.map((c) => (
                 <a
                   key={c}
                   href={`#${c}`}
@@ -67,7 +72,7 @@ export default function PackagesPage() {
           </nav>
         )}
 
-        {PACKAGE_CATEGORIES.map((c, i) => (
+        {categories.map((c, i) => (
           <PackageGrid
             key={c}
             id={c}

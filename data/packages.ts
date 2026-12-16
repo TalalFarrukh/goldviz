@@ -7,15 +7,21 @@
 // A package appears only when `published: true` and it has a price.
 //
 // Keep prices and inclusions exactly as on the package creative: ads must show
-// the same price as the landing page. No travel dates: the team confirms the
+// the same price as the landing page.
+//
+// Honeymoon and holiday packages have no travel dates: the team confirms the
 // final price for the customer's departure city and dates at booking.
+// Umrah packages are fixed groups with dates, hotel options and room-type
+// prices (the `umrah` field). A departure disappears from the site on its
+// departure day, and the package disappears once its last departure has left.
 
 export type PackageCategory = "honeymoon" | "holiday" | "umrah";
 
+/** In menu order; also the order of sections on /packages and cards on the homepage. */
 export const CATEGORY_LABELS: Record<PackageCategory, string> = {
+  umrah: "Umrah",
   honeymoon: "Honeymoon",
   holiday: "Holidays",
-  umrah: "Umrah",
 };
 
 /** Section page each category belongs to (breadcrumbs, "see also" links). */
@@ -34,6 +40,53 @@ export interface PackageFeature {
   value: string;
   /** Icon name from lib/icons.ts */
   icon: string;
+}
+
+export type RoomType = "sharing" | "quad" | "triple" | "double";
+
+export const ROOM_LABELS: Record<RoomType, string> = {
+  sharing: "Sharing",
+  quad: "Quad",
+  triple: "Triple",
+  double: "Double",
+};
+
+export interface UmrahHotel {
+  name: string;
+  /** Distance to the Haram, e.g. "900 m". Leave out if the hotel runs a shuttle instead. */
+  distance?: string;
+  /** e.g. "Shuttle", "4-star, shuttle service", "Bab Salam side" */
+  note?: string;
+}
+
+export interface UmrahHotelOption {
+  makkah: UmrahHotel;
+  madinah: UmrahHotel;
+  /** Per person, PKR. null = not available for this option. */
+  prices: Record<RoomType, number | null>;
+}
+
+export interface UmrahDeparture {
+  /** e.g. "Group 1" */
+  label?: string;
+  /** YYYY-MM-DD */
+  depart: string;
+  /** YYYY-MM-DD */
+  return: string;
+}
+
+export interface UmrahDetails {
+  departureCity: string;
+  /** e.g. ["Lahore", "Jeddah", "Lahore"] */
+  route: string[];
+  airline: string;
+  directFlights: boolean;
+  /** Nights per city. `inOrder` when the creative gives the order (shown with arrows). */
+  stays: { city: "Makkah" | "Madinah"; nights: number }[];
+  staysInOrder: boolean;
+  departures: UmrahDeparture[];
+  options: UmrahHotelOption[];
+  notes?: string[];
 }
 
 export interface TravelPackage {
@@ -61,14 +114,188 @@ export interface TravelPackage {
   pricePerPerson: number | null;
   /** e.g. "double sharing" */
   priceBasis: string;
+  /** Price is the lowest of several options ("from"). */
+  priceFrom?: boolean;
   /** Also show the total for two people. */
   showForTwo: boolean;
   image: { src: string; alt: string };
   featured: boolean;
   published: boolean;
+  umrah?: UmrahDetails;
 }
 
+const ROOM_TYPES = Object.keys(ROOM_LABELS) as RoomType[];
+
+const UMRAH_INCLUDES: QuickInclude[] = ["visa", "flights", "hotel", "transfers"];
+
+/** Builds an Umrah package from the creative's details; the "from" price is the lowest rate. */
+function umrahPackage(p: {
+  slug: string;
+  title: string;
+  days: number;
+  nights: number;
+  summary: string;
+  umrah: UmrahDetails;
+  image: { src: string; alt: string };
+  featured?: boolean;
+  published?: boolean;
+}): TravelPackage {
+  const { umrah } = p;
+  const prices = umrah.options.flatMap((o) => ROOM_TYPES.map((r) => o.prices[r])).filter((n): n is number => n !== null);
+  const nightsText = umrah.stays.map((s) => `${s.nights} nights ${s.city}`);
+  const flight = `${umrah.airline}${umrah.directFlights ? ", direct" : ""}`;
+  return {
+    slug: p.slug,
+    category: "umrah",
+    destination: "Saudi Arabia",
+    title: p.title,
+    days: p.days,
+    nights: p.nights,
+    summary: p.summary,
+    // The package page shows the stays, route and rates instead.
+    features: [],
+    inclusions: [
+      "Umrah visa",
+      `Return air tickets: ${umrah.route.join(" – ")}, ${flight}`,
+      `Hotels: ${nightsText.join(", ")}`,
+      "Transport",
+      ...(umrah.notes ?? []),
+    ],
+    exclusions: [],
+    includesFlights: true,
+    quickIncludes: UMRAH_INCLUDES,
+    visaBadge: "Umrah visa included",
+    visaInvolved: true,
+    pricePerPerson: Math.min(...prices),
+    priceBasis: "sharing room",
+    priceFrom: true,
+    showForTwo: false,
+    image: p.image,
+    featured: p.featured ?? true,
+    published: p.published ?? true,
+    umrah,
+  };
+}
+
+const prices = (sharing: number | null, quad: number, triple: number, double: number) => ({ sharing, quad, triple, double });
+
 export const PACKAGES: TravelPackage[] = [
+  umrahPackage({
+    slug: "ramadan-last-ashra-eid-umrah-2027",
+    title: "Ramadan Last Ashra + Eid Umrah",
+    days: 21,
+    nights: 20,
+    summary:
+      "Spend the last ten nights of Ramadan and Eid in the holy cities: 7 nights in Makkah, 8 in Madinah and 5 back in Makkah, with direct flights from Lahore, Umrah visa, hotels and transport.",
+    umrah: {
+      departureCity: "Lahore",
+      route: ["Lahore", "Jeddah", "Lahore"],
+      airline: "Saudi Arabian Airlines",
+      directFlights: true,
+      stays: [
+        { city: "Makkah", nights: 7 },
+        { city: "Madinah", nights: 8 },
+        { city: "Makkah", nights: 5 },
+      ],
+      staysInOrder: true,
+      departures: [
+        { label: "Group 1", depart: "2027-02-20", return: "2027-03-12" },
+        { label: "Group 2", depart: "2027-02-21", return: "2027-03-13" },
+      ],
+      options: [
+        {
+          makkah: { name: "Abraj Al Kiswa", distance: "900 m", note: "4-star, shuttle service" },
+          madinah: { name: "Jiwar Al Munawra", distance: "350 m" },
+          prices: prices(null, 377000, 417000, 498000),
+        },
+        {
+          makkah: { name: "Abraj Al Kiswa", distance: "900 m", note: "4-star, shuttle service" },
+          madinah: { name: "Al Safeer Sakni 1", distance: "450 m", note: "Bab Salam side" },
+          prices: prices(356000, 377000, 418000, 500000),
+        },
+        {
+          makkah: { name: "Abraj Al Kiswa", distance: "900 m", note: "4-star, shuttle service" },
+          madinah: { name: "Al Safeer Sakni", distance: "750 m" },
+          prices: prices(348000, 365000, 402000, 477000),
+        },
+      ],
+      notes: ["Food voucher as per ministry instructions"],
+    },
+    image: { src: "/media/packages/umrah-ramadan.webp", alt: "The Kaaba at night, the floodlit Masjid al-Haram courtyard filled with pilgrims" },
+  }),
+  umrahPackage({
+    slug: "january-umrah-21-days-2027",
+    title: "January Umrah, 21 Days",
+    days: 21,
+    nights: 20,
+    summary:
+      "10 nights in Makkah and 10 in Madinah, with direct flights from Islamabad, Umrah visa, hotels and transport. Seven hotel options to suit your budget.",
+    umrah: {
+      departureCity: "Islamabad",
+      route: ["Islamabad", "Jeddah", "Islamabad"],
+      airline: "Saudi Arabian Airlines",
+      directFlights: true,
+      stays: [
+        { city: "Makkah", nights: 10 },
+        { city: "Madinah", nights: 10 },
+      ],
+      staysInOrder: false,
+      departures: [
+        { depart: "2027-01-01", return: "2027-01-20" },
+        { depart: "2027-01-13", return: "2027-02-02" },
+        { depart: "2027-01-14", return: "2027-02-03" },
+        { depart: "2027-01-16", return: "2027-02-05" },
+      ],
+      options: [
+        { makkah: { name: "Doorat Al Akhyar", note: "Shuttle" }, madinah: { name: "Fursan Al Ghad / Abdul Hameed", note: "Shuttle" }, prices: prices(281500, 286500, 295000, 311800) },
+        { makkah: { name: "Jadda Al Khalil", distance: "1200 m" }, madinah: { name: "Fursan Al Ghad / Abdul Hameed", note: "Shuttle" }, prices: prices(288800, 292200, 302500, 323100) },
+        { makkah: { name: "Jadda Al Khalil", distance: "1200 m" }, madinah: { name: "Wisam Al Madina", distance: "900 m" }, prices: prices(297000, 300000, 312000, 338000) },
+        { makkah: { name: "Talal Mashad", distance: "750 m" }, madinah: { name: "Diyar Al Hijaz", distance: "800 m" }, prices: prices(305000, 311000, 327000, 359000) },
+        { makkah: { name: "Masarat Silver", distance: "650 m" }, madinah: { name: "Afamia Elite Inn", distance: "750 m" }, prices: prices(312000, 317000, 336000, 373000) },
+        { makkah: { name: "Masarat Silver", distance: "650 m" }, madinah: { name: "Wisam International", distance: "400 m" }, prices: prices(329000, 334000, 351000, 396000) },
+        { makkah: { name: "Buloorat Al Durrah", distance: "500 m" }, madinah: { name: "Wisam International", distance: "400 m" }, prices: prices(337000, 342000, 367000, 419000) },
+      ],
+    },
+    image: { src: "/media/packages/umrah-january-21-days.webp", alt: "The Green Dome and minarets of Masjid an-Nabawi in Madinah in warm evening sun" },
+  }),
+  umrahPackage({
+    slug: "january-umrah-15-days-2027",
+    title: "January Umrah, 15 Days",
+    days: 15,
+    nights: 14,
+    summary:
+      "7 nights in Makkah and 7 in Madinah, with direct flights from Islamabad, Umrah visa, hotels and transport. Seven hotel options to suit your budget.",
+    umrah: {
+      departureCity: "Islamabad",
+      route: ["Islamabad", "Jeddah", "Islamabad"],
+      airline: "Saudi Arabian Airlines",
+      directFlights: true,
+      stays: [
+        { city: "Makkah", nights: 7 },
+        { city: "Madinah", nights: 7 },
+      ],
+      staysInOrder: false,
+      departures: [
+        { depart: "2027-01-09", return: "2027-01-23" },
+        { depart: "2027-01-10", return: "2027-01-24" },
+        { depart: "2027-01-12", return: "2027-01-26" },
+        { depart: "2027-01-13", return: "2027-01-27" },
+        { depart: "2027-01-15", return: "2027-01-29" },
+        { depart: "2027-01-17", return: "2027-01-31" },
+        { depart: "2027-01-24", return: "2027-02-07" },
+      ],
+      options: [
+        { makkah: { name: "Doorat Al Akhyar", note: "Shuttle" }, madinah: { name: "Fursan Al Ghad / Abdul Hameed", note: "Shuttle" }, prices: prices(275500, 279000, 285000, 297000) },
+        { makkah: { name: "Jadda Al Khalil", distance: "1200 m" }, madinah: { name: "Fursan Al Ghad / Abdul Hameed", note: "Shuttle" }, prices: prices(280500, 283000, 290150, 304500) },
+        { makkah: { name: "Jadda Al Khalil", distance: "1200 m" }, madinah: { name: "Wisam Al Madina", distance: "900 m" }, prices: prices(286000, 288000, 297000, 315000) },
+        { makkah: { name: "Talal Mashad", distance: "750 m" }, madinah: { name: "Diyar Al Hijaz", distance: "800 m" }, prices: prices(292000, 296000, 307000, 330000) },
+        { makkah: { name: "Masarat Silver", distance: "650 m" }, madinah: { name: "Afamia Elite Inn", distance: "750 m" }, prices: prices(297000, 301000, 314000, 340000) },
+        { makkah: { name: "Masarat Silver", distance: "650 m" }, madinah: { name: "Wisam International", distance: "400 m" }, prices: prices(309000, 315000, 324000, 356000) },
+        { makkah: { name: "Buloorat Al Durrah", distance: "500 m" }, madinah: { name: "Wisam International", distance: "400 m" }, prices: prices(314000, 320000, 332000, 367000) },
+      ],
+    },
+    image: { src: "/media/packages/umrah-january-15-days.webp", alt: "Pilgrims in white ihram walking across the courtyard toward the Kaaba" },
+  }),
   {
     slug: "azerbaijan-honeymoon-5-days",
     category: "honeymoon",
@@ -182,13 +409,41 @@ export const PACKAGES: TravelPackage[] = [
   },
 ];
 
+/** Every published package; each has a page (static params). Lists use the live helpers below. */
 export const PUBLISHED_PACKAGES = PACKAGES.filter((p) => p.published && p.pricePerPerson);
 
-export const FEATURED_PACKAGES = PUBLISHED_PACKAGES.filter((p) => p.featured);
+/** Today's date in Pakistan, YYYY-MM-DD. */
+export function todayPK() {
+  return new Date(Date.now() + 5 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
 
-export const PACKAGE_CATEGORIES = (Object.keys(CATEGORY_LABELS) as PackageCategory[]).filter((c) =>
-  PUBLISHED_PACKAGES.some((p) => p.category === c)
-);
+/** Umrah departures still to come: a departure is hidden from its departure day. */
+export function upcomingDepartures(pkg: TravelPackage, today = todayPK()) {
+  return pkg.umrah ? pkg.umrah.departures.filter((d) => d.depart > today) : [];
+}
+
+/** A package is listed while it can still be booked (Umrah: a departure is still to come). */
+export function isBookable(pkg: TravelPackage, today = todayPK()) {
+  return !pkg.umrah || upcomingDepartures(pkg, today).length > 0;
+}
+
+export function livePackages() {
+  const today = todayPK();
+  return PUBLISHED_PACKAGES.filter((p) => isBookable(p, today));
+}
+
+/** Homepage packages, grouped by category in menu order. */
+export function featuredPackages() {
+  const order = Object.keys(CATEGORY_LABELS);
+  return livePackages()
+    .filter((p) => p.featured)
+    .sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category));
+}
+
+export function packageCategories() {
+  const live = livePackages();
+  return (Object.keys(CATEGORY_LABELS) as PackageCategory[]).filter((c) => live.some((p) => p.category === c));
+}
 
 export function findPackage(slug: string) {
   return PUBLISHED_PACKAGES.find((p) => p.slug === slug);
@@ -196,20 +451,42 @@ export function findPackage(slug: string) {
 
 /** Holiday packages for a destination's country page. Honeymoon packages stay on the Honeymoon page. */
 export function holidayPackagesFor(destinationSlug: string) {
-  return PUBLISHED_PACKAGES.filter((p) => p.category === "holiday" && p.destinationSlug === destinationSlug);
+  return livePackages().filter((p) => p.category === "holiday" && p.destinationSlug === destinationSlug);
 }
 
 export function packagesIn(category: PackageCategory) {
-  return PUBLISHED_PACKAGES.filter((p) => p.category === category);
+  return livePackages().filter((p) => p.category === category);
 }
 
 /** Related packages for the bottom of a package page. */
 export function relatedPackages(pkg: TravelPackage, limit = 3) {
-  return PUBLISHED_PACKAGES.filter((p) => p.slug !== pkg.slug)
+  return livePackages()
+    .filter((p) => p.slug !== pkg.slug)
     .sort((a, b) => Number(b.category === pkg.category) - Number(a.category === pkg.category))
     .slice(0, limit);
 }
 
+/** "Sat 20 Feb 2027" style date for departures. */
+export function formatDate(iso: string, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" }) {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { ...opts, timeZone: "UTC" });
+}
+
 export function packageWhatsAppText(pkg: TravelPackage) {
+  if (pkg.umrah) {
+    return `Hi GTT, I'm interested in the ${pkg.title} package from ${pkg.umrah.departureCity} (${pkg.days} days).\nHotel option: \nRoom type: \nDeparture date: \nNumber of travellers: `;
+  }
   return `Hi GTT, I'm interested in the ${pkg.title} package (${pkg.days} days / ${pkg.nights} nights).\nDeparture city: \nTravel month: \nNumber of travellers: `;
+}
+
+/** WhatsApp text for one hotel option and room type on an Umrah package. */
+export function umrahOptionWhatsAppText(
+  pkg: TravelPackage,
+  option: UmrahHotelOption,
+  room: RoomType,
+  departure?: UmrahDeparture
+) {
+  const price = option.prices[room];
+  return `Hi GTT, I'm interested in the ${pkg.title} package from ${pkg.umrah!.departureCity} (${pkg.days} days).\nHotels: ${option.makkah.name} (Makkah) / ${option.madinah.name} (Madinah)\nRoom: ${ROOM_LABELS[room]}${
+    price ? `, PKR ${price.toLocaleString("en-PK")} per person` : ""
+  }\nDeparture date: ${departure ? formatDate(departure.depart) : ""}\nNumber of travellers: `;
 }
