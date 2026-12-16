@@ -4,6 +4,9 @@ import Footer from "@/components/Footer";
 import ServiceHero from "@/components/ServiceHero";
 import ServiceCTA from "@/components/ServiceCTA";
 import UmrahSpotlight from "@/components/UmrahSpotlight";
+import UmrahPackageList from "@/components/UmrahPackageList";
+import { packagesIn } from "@/data/packages";
+import { formatPKR } from "@/lib/site";
 import ScrollToTopButton from "@/components/ScrollToTopButton";
 import MediaFrame from "@/components/MediaFrame";
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/Motion";
@@ -16,12 +19,20 @@ import {
   UserCheck,
 } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "Umrah Packages — Custom Family & Group Journeys",
-  description:
-    "Tailored Umrah packages from Goldviz Travels & Tours — visa, hotels near Haram, flights and support throughout your journey. Trusted Umrah agent in Pakistan, TAAP registered.",
-  alternates: { canonical: "/services/umrah" },
-};
+// Re-rendered hourly so departed Umrah groups drop off.
+export const revalidate = 3600;
+
+export function generateMetadata(): Metadata {
+  const packages = packagesIn("umrah");
+  const lowest = packages.length ? Math.min(...packages.map((p) => p.pricePerPerson!)) : null;
+  return {
+    title: "Umrah Packages — Custom Family & Group Journeys",
+    description: lowest
+      ? `Umrah packages from Pakistan from ${formatPKR(lowest)} per person, with Umrah visa, direct flights, hotels near the Haram and transport. Group and custom Umrah with Goldviz Travels & Tours, TAAP registered.`
+      : "Tailored Umrah packages from Goldviz Travels & Tours — visa, hotels near Haram, flights and support throughout your journey. Trusted Umrah agent in Pakistan, TAAP registered.",
+    alternates: { canonical: "/services/umrah" },
+  };
+}
 
 const FEATURES = [
   {
@@ -73,6 +84,8 @@ export default function UmrahPage() {
             { label: "Umrah" },
           ]}
         />
+
+        <UmrahPackageList packages={packagesIn("umrah")} />
 
         <UmrahSpotlight />
 

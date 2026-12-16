@@ -1,13 +1,14 @@
 import Link from "next/link";
-import { ArrowRight, Heart, Plane, Stamp } from "lucide-react";
+import { ArrowRight, CalendarDays, Heart, Moon, Plane, Stamp } from "lucide-react";
 import type { TravelPackage } from "@/data/packages";
-import { CATEGORY_LABELS } from "@/data/packages";
+import { CATEGORY_LABELS, formatDate, upcomingDepartures } from "@/data/packages";
 import MediaFrame from "@/components/MediaFrame";
 import QuickIncludes from "@/components/QuickIncludes";
 import { formatPKR } from "@/lib/site";
 
 export default function PackageCard({ pkg }: { pkg: TravelPackage }) {
   const price = pkg.pricePerPerson!;
+  const departures = upcomingDepartures(pkg);
   return (
     <Link
       href={`/packages/${pkg.slug}`}
@@ -18,6 +19,7 @@ export default function PackageCard({ pkg }: { pkg: TravelPackage }) {
         <div className="absolute top-4 left-4 right-4 flex flex-wrap gap-2">
           <span className="inline-flex items-center gap-1.5 bg-white/95 text-[#1a1a2e] text-[11px] font-[family-name:var(--font-body)] font-bold uppercase tracking-wide px-3 py-1.5 rounded-full">
             {pkg.category === "honeymoon" && <Heart size={12} className="text-[#c26a6a]" fill="#c26a6a" />}
+            {pkg.category === "umrah" && <Moon size={12} className="text-[#c9a227]" fill="#c9a227" />}
             {CATEGORY_LABELS[pkg.category]}
           </span>
           {pkg.includesFlights && (
@@ -40,6 +42,30 @@ export default function PackageCard({ pkg }: { pkg: TravelPackage }) {
             <Stamp size={12} /> {pkg.visaBadge}
           </p>
         )}
+        {pkg.umrah && departures.length > 0 && (
+          <div className="mb-4 space-y-1.5 font-[family-name:var(--font-body)] text-sm text-[#1a1a2e]">
+            <p className="flex items-center gap-2">
+              <Plane size={14} className="text-[#c9a227] shrink-0" />
+              <span>
+                <strong>From {pkg.umrah.departureCity}</strong>
+                <span className="text-[#7a7a7a]"> · {pkg.umrah.directFlights ? "direct flights" : pkg.umrah.airline}</span>
+              </span>
+            </p>
+            <p className="flex items-center gap-2">
+              <CalendarDays size={14} className="text-[#c9a227] shrink-0" />
+              <span>
+                <strong>
+                  {departures.length} {departures.length === 1 ? "departure" : "departures"}
+                </strong>
+                <span className="text-[#7a7a7a]">
+                  {" "}
+                  · {formatDate(departures[0].depart, { day: "numeric", month: "short" })}
+                  {departures.length > 1 && ` to ${formatDate(departures[departures.length - 1].depart, { day: "numeric", month: "short" })}`}
+                </span>
+              </span>
+            </p>
+          </div>
+        )}
         <p className="font-[family-name:var(--font-body)] text-[#5a5a5a] text-sm leading-relaxed mb-5">{pkg.summary}</p>
         <div className="mt-auto">
           <div className="pb-5">
@@ -47,7 +73,9 @@ export default function PackageCard({ pkg }: { pkg: TravelPackage }) {
           </div>
           <div className="flex items-end justify-between gap-3 pt-4 border-t border-[#f0e9dc] font-[family-name:var(--font-body)]">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-[#c9a227]">Price per person</p>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-[#c9a227]">
+                {pkg.priceFrom ? "Per person from" : "Price per person"}
+              </p>
               <p className="font-[family-name:var(--font-heading)] text-2xl font-bold text-[#1a1a2e] leading-tight">
                 {formatPKR(price)}
               </p>
