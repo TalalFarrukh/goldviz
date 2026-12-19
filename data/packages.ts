@@ -242,11 +242,11 @@ export const PACKAGES: TravelPackage[] = [
         { city: "Makkah", nights: 10 },
       ],
       staysInOrder: true,
-      departures: [{ depart: "2027-01-28", return: "2027-02-17" }],
+      departures: [{ depart: "2027-01-27", return: "2027-02-16" }],
       options: [
         { makkah: { name: "Qila Ajyad", note: "Shuttle" }, madinah: { name: "Manazil Marjan", note: "Shuttle" }, prices: prices(270000, 280000, 300000, 350000) },
         { makkah: { name: "Taj Fiddi", distance: "700–800 m" }, madinah: { name: "Diyar Al Safa", distance: "750 m" }, prices: prices(280000, 290000, 315000, 370000) },
-        { makkah: { name: "Mella 2", distance: "650–700 m" }, madinah: { name: "Essa Karim", distance: "600 m" }, prices: prices(290000, 315000, 350000, 420000) },
+        { makkah: { name: "Mella 2", distance: "650–700 m" }, madinah: { name: "Essa Karim", distance: "600 m" }, prices: prices(295000, 315000, 350000, 420000) },
         { makkah: { name: "Diwan Al Bait", distance: "500–600 m" }, madinah: { name: "Manazil Majd", distance: "500–550 m" }, prices: prices(305000, 320000, 360000, 435000) },
         { makkah: { name: "Areej Al Zahbi", distance: "450–500 m" }, madinah: { name: "Burj Mukhtara", distance: "300–400 m" }, prices: prices(330000, 350000, 395000, 490000) },
         { makkah: { name: "Shams Al Zahbi", distance: "350–400 m" }, madinah: { name: "Ergwan Al Madinah", distance: "200–250 m" }, prices: prices(360000, 390000, 450000, 570000) },
