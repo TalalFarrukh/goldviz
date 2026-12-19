@@ -21,6 +21,7 @@ import {
   relatedPackages,
   packageWhatsAppText,
   upcomingDepartures,
+  umrahRouteText,
   type TravelPackage,
 } from "@/data/packages";
 import { ICONS } from "@/lib/icons";
@@ -50,7 +51,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       title: `${pkg.title} Package from ${pkg.umrah.departureCity}: ${pkg.days} Days, from ${price}`,
       description: `${pkg.days}-day Umrah package from ${pkg.umrah.departureCity}, from ${price} per person. ${pkg.umrah.stays
         .map((s) => `${s.nights} nights ${s.city}`)
-        .join(", ")}, direct ${pkg.umrah.airline} flights, Umrah visa, hotels and transport. Book on WhatsApp.`,
+        .join(", ")}, ${pkg.umrah.directFlights ? "direct " : ""}${pkg.umrah.airline} flights, Umrah visa, hotels and transport. Book on WhatsApp.`,
       alternates: { canonical: `/packages/${pkg.slug}` },
       ...(departed && { robots: { index: false } }),
     };
@@ -204,7 +205,7 @@ export default async function PackagePage({ params }: { params: Promise<{ slug: 
                   </ol>
                   <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-[family-name:var(--font-body)] text-white text-sm">
                     <Plane size={15} className="text-[#e8c84a]" />
-                    <span className="font-bold">{umrah.route.join(" – ")}</span>
+                    <span className="font-bold">{umrahRouteText(umrah)}</span>
                     <span className="text-white/60">
                       {umrah.airline}
                       {umrah.directFlights && " · Direct flights"}

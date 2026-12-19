@@ -77,7 +77,7 @@ export interface UmrahDeparture {
 
 export interface UmrahDetails {
   departureCity: string;
-  /** e.g. ["Lahore", "Jeddah", "Lahore"] */
+  /** e.g. ["Lahore", "Jeddah", "Lahore"]. Leave empty if the creative doesn't give the airports. */
   route: string[];
   airline: string;
   directFlights: boolean;
@@ -156,7 +156,9 @@ function umrahPackage(p: {
     features: [],
     inclusions: [
       "Umrah visa",
-      `Return air tickets: ${umrah.route.join(" – ")}, ${flight}`,
+      umrah.route.length > 0
+        ? `Return air tickets: ${umrah.route.join(" – ")}, ${flight}`
+        : `Return air tickets from ${umrah.departureCity}, ${flight}`,
       `Hotels: ${nightsText.join(", ")}`,
       "Transport",
       ...(umrah.notes ?? []),
@@ -222,6 +224,35 @@ export const PACKAGES: TravelPackage[] = [
       notes: ["Food voucher as per ministry instructions"],
     },
     image: { src: "/media/packages/umrah-ramadan.webp", alt: "The Kaaba at night, the floodlit Masjid al-Haram courtyard filled with pilgrims" },
+  }),
+  umrahPackage({
+    slug: "shaban-ramadan-umrah-karachi-2027",
+    title: "Shaban + Ramadan Umrah",
+    days: 21,
+    nights: 20,
+    summary:
+      "10 nights in Madinah, then 10 in Makkah, from the end of Shaban into the start of Ramadan, with Saudi Arabian Airlines flights from Karachi, Umrah visa, hotels and transport. Six hotel options to suit your budget.",
+    umrah: {
+      departureCity: "Karachi",
+      route: [],
+      airline: "Saudi Arabian Airlines",
+      directFlights: false,
+      stays: [
+        { city: "Madinah", nights: 10 },
+        { city: "Makkah", nights: 10 },
+      ],
+      staysInOrder: true,
+      departures: [{ depart: "2027-01-28", return: "2027-02-17" }],
+      options: [
+        { makkah: { name: "Qila Ajyad", note: "Shuttle" }, madinah: { name: "Manazil Marjan", note: "Shuttle" }, prices: prices(270000, 280000, 300000, 350000) },
+        { makkah: { name: "Taj Fiddi", distance: "700–800 m" }, madinah: { name: "Diyar Al Safa", distance: "750 m" }, prices: prices(280000, 290000, 315000, 370000) },
+        { makkah: { name: "Mella 2", distance: "650–700 m" }, madinah: { name: "Essa Karim", distance: "600 m" }, prices: prices(290000, 315000, 350000, 420000) },
+        { makkah: { name: "Diwan Al Bait", distance: "500–600 m" }, madinah: { name: "Manazil Majd", distance: "500–550 m" }, prices: prices(305000, 320000, 360000, 435000) },
+        { makkah: { name: "Areej Al Zahbi", distance: "450–500 m" }, madinah: { name: "Burj Mukhtara", distance: "300–400 m" }, prices: prices(330000, 350000, 395000, 490000) },
+        { makkah: { name: "Shams Al Zahbi", distance: "350–400 m" }, madinah: { name: "Ergwan Al Madinah", distance: "200–250 m" }, prices: prices(360000, 390000, 450000, 570000) },
+      ],
+    },
+    image: { src: "/media/packages/umrah-shaban-ramadan-karachi.webp", alt: "The Green Dome and minarets of Masjid an-Nabawi in Madinah under a clear blue sky" },
   }),
   umrahPackage({
     slug: "january-umrah-21-days-2027",
@@ -418,6 +449,29 @@ export function todayPK() {
 }
 
 /** Umrah departures still to come: a departure is hidden from its departure day. */
+/** Route line for an Umrah package: the airports if known, else the departure city. */
+export function umrahRouteText(u: UmrahDetails) {
+  return u.route.length > 0 ? u.route.join(" – ") : `Return flights from ${u.departureCity}`;
+}
+
+/** First upcoming departure date (YYYY-MM-DD), for sorting. */
+function nextDeparture(pkg: TravelPackage, today: string) {
+  return upcomingDepartures(pkg, today)[0]?.depart ?? "9999";
+}
+
+/**
+ * Card order within a category: Umrah by soonest departure (groups are
+ * time-limited and durations differ, so prices don't compare like for like);
+ * everything else by lowest price.
+ */
+function sortForListing(list: TravelPackage[], today: string) {
+  return [...list].sort((a, b) =>
+    a.umrah && b.umrah
+      ? nextDeparture(a, today).localeCompare(nextDeparture(b, today))
+      : a.pricePerPerson! - b.pricePerPerson!
+  );
+}
+
 export function upcomingDepartures(pkg: TravelPackage, today = todayPK()) {
   return pkg.umrah ? pkg.umrah.departures.filter((d) => d.depart > today) : [];
 }
@@ -432,12 +486,19 @@ export function livePackages() {
   return PUBLISHED_PACKAGES.filter((p) => isBookable(p, today));
 }
 
-/** Homepage packages, grouped by category in menu order. */
+/** Most cards per category on the homepage (keeps the 3-column grid in full rows). */
+const HOMEPAGE_PER_CATEGORY = 3;
+
+/** Homepage packages: categories in menu order, at most 3 of each. */
 export function featuredPackages() {
-  const order = Object.keys(CATEGORY_LABELS);
-  return livePackages()
-    .filter((p) => p.featured)
-    .sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category));
+  const today = todayPK();
+  const live = livePackages().filter((p) => p.featured);
+  return (Object.keys(CATEGORY_LABELS) as PackageCategory[]).flatMap((c) =>
+    sortForListing(
+      live.filter((p) => p.category === c),
+      today
+    ).slice(0, HOMEPAGE_PER_CATEGORY)
+  );
 }
 
 export function packageCategories() {
@@ -455,14 +516,18 @@ export function holidayPackagesFor(destinationSlug: string) {
 }
 
 export function packagesIn(category: PackageCategory) {
-  return livePackages().filter((p) => p.category === category);
+  return sortForListing(
+    livePackages().filter((p) => p.category === category),
+    todayPK()
+  );
 }
 
-/** Related packages for the bottom of a package page. */
+/** Related packages for the bottom of a package page: same category first. */
 export function relatedPackages(pkg: TravelPackage, limit = 3) {
-  return livePackages()
+  const order = [pkg.category, ...(Object.keys(CATEGORY_LABELS) as PackageCategory[]).filter((c) => c !== pkg.category)];
+  return order
+    .flatMap((c) => packagesIn(c))
     .filter((p) => p.slug !== pkg.slug)
-    .sort((a, b) => Number(b.category === pkg.category) - Number(a.category === pkg.category))
     .slice(0, limit);
 }
 
