@@ -328,6 +328,68 @@ export const PACKAGES: TravelPackage[] = [
     },
     image: { src: "/media/packages/umrah-january-15-days.webp", alt: "Pilgrims in white ihram walking across the courtyard toward the Kaaba" },
   }),
+  umrahPackage({
+    slug: "welcome-ramadan-umrah-21-days-2027",
+    title: "Welcome to Ramadan Umrah, 21 Days",
+    days: 21,
+    nights: 20,
+    summary:
+      "4 nights in Makkah, 10 in Madinah and 6 back in Makkah, with direct flights from Islamabad, Umrah visa, hotels and transport. Four hotel options to suit your budget.",
+    umrah: {
+      departureCity: "Islamabad",
+      route: ["Islamabad", "Jeddah", "Islamabad"],
+      airline: "Saudi Arabian Airlines",
+      directFlights: true,
+      stays: [
+        { city: "Makkah", nights: 4 },
+        { city: "Madinah", nights: 10 },
+        { city: "Makkah", nights: 6 },
+      ],
+      staysInOrder: true,
+      departures: [
+        { depart: "2027-01-21", return: "2027-02-10" },
+      ],
+      options: [
+        { makkah: { name: "Talal Mashad", distance: "750 m" }, madinah: { name: "Diyar Al Hijaz", distance: "800 m" }, prices: prices(315000, 320000, 340000, 379000) },
+        { makkah: { name: "Masarat Silver", distance: "650 m" }, madinah: { name: "Afamia Elite Inn", distance: "750 m" }, prices: prices(323000, 329000, 351000, 395000) },
+        { makkah: { name: "Masarat Silver", distance: "650 m" }, madinah: { name: "Wisam International", distance: "400 m" }, prices: prices(340000, 350000, 366000, 418000) },
+        { makkah: { name: "Buloorat Al Durrah", distance: "500 m" }, madinah: { name: "Wisam International", distance: "400 m" }, prices: prices(351000, 361000, 383000, 429000) },
+      ],
+    },
+    image: { src: "/media/packages/umrah-welcome-ramadan-21-days.webp", alt: "The giant umbrellas over the marble courtyard of Masjid an-Nabawi in Madinah" },
+  }),
+  umrahPackage({
+    slug: "welcome-ramadan-umrah-15-days-2027",
+    title: "Welcome to Ramadan Umrah, 15 Days",
+    days: 15,
+    nights: 14,
+    summary:
+      "4 nights in Makkah, 7 in Madinah and 3 back in Makkah, with direct flights from Islamabad, Umrah visa, hotels and transport. Four hotel options to suit your budget.",
+    umrah: {
+      departureCity: "Islamabad",
+      route: ["Islamabad", "Jeddah", "Islamabad"],
+      airline: "Saudi Arabian Airlines",
+      directFlights: true,
+      stays: [
+        { city: "Makkah", nights: 4 },
+        { city: "Madinah", nights: 7 },
+        { city: "Makkah", nights: 3 },
+      ],
+      staysInOrder: true,
+      departures: [
+        { depart: "2027-01-26", return: "2027-02-09" },
+        { depart: "2027-01-27", return: "2027-02-10" },
+        { depart: "2027-01-28", return: "2027-02-11" },
+      ],
+      options: [
+        { makkah: { name: "Talal Mashad", distance: "750 m" }, madinah: { name: "Diyar Al Hijaz", distance: "800 m" }, prices: prices(303000, 308000, 323000, 354000) },
+        { makkah: { name: "Masarat Silver", distance: "650 m" }, madinah: { name: "Afamia Elite Inn", distance: "750 m" }, prices: prices(309000, 313000, 330000, 365000) },
+        { makkah: { name: "Masarat Silver", distance: "650 m" }, madinah: { name: "Wisam International", distance: "400 m" }, prices: prices(324000, 330000, 345000, 386000) },
+        { makkah: { name: "Buloorat Al Durrah", distance: "500 m" }, madinah: { name: "Wisam International", distance: "400 m" }, prices: prices(332000, 340000, 355000, 402000) },
+      ],
+    },
+    image: { src: "/media/packages/umrah-welcome-ramadan-15-days.webp", alt: "The Kaaba at night seen through an arch, with rows of worshippers filling the courtyard" },
+  }),
   {
     slug: "azerbaijan-honeymoon-5-days",
     category: "honeymoon",
