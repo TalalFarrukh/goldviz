@@ -184,7 +184,7 @@ const prices = (sharing: number | null, quad: number, triple: number, double: nu
 export const PACKAGES: TravelPackage[] = [
   umrahPackage({
     slug: "ramadan-last-ashra-eid-umrah-2027",
-    title: "Ramadan Last Ashra + Eid Umrah",
+    title: "Noor Last Ashra Umrah",
     days: 21,
     nights: 20,
     summary:
@@ -227,7 +227,7 @@ export const PACKAGES: TravelPackage[] = [
   }),
   umrahPackage({
     slug: "shaban-ramadan-umrah-karachi-2027",
-    title: "Shaban + Ramadan Umrah",
+    title: "Barkat Ramadan Umrah",
     days: 21,
     nights: 20,
     summary:
@@ -257,7 +257,7 @@ export const PACKAGES: TravelPackage[] = [
   }),
   umrahPackage({
     slug: "january-umrah-21-days-2027",
-    title: "January Umrah, 21 Days",
+    title: "Sukoon January Umrah",
     days: 21,
     nights: 20,
     summary:
@@ -292,7 +292,7 @@ export const PACKAGES: TravelPackage[] = [
   }),
   umrahPackage({
     slug: "january-umrah-15-days-2027",
-    title: "January Umrah, 15 Days",
+    title: "Sukoon January Umrah",
     days: 15,
     nights: 14,
     summary:
@@ -330,7 +330,7 @@ export const PACKAGES: TravelPackage[] = [
   }),
   umrahPackage({
     slug: "welcome-ramadan-umrah-21-days-2027",
-    title: "Welcome to Ramadan Umrah, 21 Days",
+    title: "Istiqbal Ramadan Umrah",
     days: 21,
     nights: 20,
     summary:
@@ -360,7 +360,7 @@ export const PACKAGES: TravelPackage[] = [
   }),
   umrahPackage({
     slug: "welcome-ramadan-umrah-15-days-2027",
-    title: "Welcome to Ramadan Umrah, 15 Days",
+    title: "Istiqbal Ramadan Umrah",
     days: 15,
     nights: 14,
     summary:
